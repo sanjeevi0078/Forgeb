@@ -1,0 +1,1065 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		016B34514D17F659301124C9 /* WatchConnectivity.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F420218CB186E26F3B693814 /* WatchConnectivity.framework */; };
+		02E550D1B2388086E39DDB39 /* SignalNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33B98CC97993F0346C35B067 /* SignalNormalizer.swift */; };
+		03743F3B2342E83D9C00917C /* LiveHealthProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E7F48DD94BB2C297DBC355C /* LiveHealthProvider.swift */; };
+		062E4AB961D3E0B58D839695 /* DomainDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB35209C9EA36CAFAB1F9513 /* DomainDetailSheet.swift */; };
+		1005C763DD4CB1B1B1A383D5 /* HabitDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE61C3B3407524B66D0CB88F /* HabitDetailView.swift */; };
+		148D4BAEE8C3940881D74FE4 /* AwakeningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57833615AA9998B1461ACCFF /* AwakeningView.swift */; };
+		1F07FFC489EA8EFF767CF834 /* Habit.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2E546423B9974050FD1DCA5 /* Habit.swift */; };
+		23C454AB11A7E777C571ED1D /* ForgeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CAF136A2212C7BAAD8461CD /* ForgeApp.swift */; };
+		2AD83AC239F8AB7C6956E364 /* MockHealthProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E7696EB83F7F58D4387F6F3 /* MockHealthProvider.swift */; };
+		2B8A5B9B5E1AAD0857D85B24 /* OrganismHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 685189B04A0B2B76ED407797 /* OrganismHomeView.swift */; };
+		2D2EAF26F4B2432D5A865E7C /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99AF1370DCB005738F2BFAC3 /* TodayView.swift */; };
+		31F713BF1D4CFF2D99272BF9 /* WatchScoreModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1BE04D243951925B46703A9 /* WatchScoreModel.swift */; };
+		3501C507C5B3F57D4BDB974E /* LiveSensorDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = F58AD3A310AFCB80119EAC91 /* LiveSensorDataSource.swift */; };
+		37A92AD4DD3591A6CE898B21 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1834DBE3709F8D800FD3F876 /* Assets.xcassets */; };
+		388D0DF49B815E06D7D213B8 /* IdentityForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99E1620E643C44619BB9DBDE /* IdentityForm.swift */; };
+		3AAC07A190D53008BF1ED2B1 /* HealthKitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5B6BA9AF6F821DBBF560862 /* HealthKitManager.swift */; };
+		3C86E66AA94E08796475B28D /* Domain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EF990BDB6D98A59EE340651 /* Domain.swift */; };
+		44C86964992E83F761F1A755 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DDD4E6C6B9D7418EB682515 /* OnboardingView.swift */; };
+		4F4CB7CBF5DFE4182799A2FE /* IdentityTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 185AA561E3A323C3082E210F /* IdentityTabView.swift */; };
+		535AFA1E04A722572BA8F861 /* ScoringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59A46BB2C64FF99019D1FFFD /* ScoringTests.swift */; };
+		55318FBD0D9889F8DE518FB0 /* WatchContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A2A3B643D0EB20A9B89DFE7 /* WatchContentView.swift */; };
+		5666DDF07D2DE1E481D70A4B /* DayState.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A9E44574F7670E0CAA359B /* DayState.swift */; };
+		5C15B18FC06E66A7069A8F63 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 749A89F267D1A0D041EF32D9 /* RootView.swift */; };
+		5F21FE10EE3FCEC6167C71D4 /* HealthDataProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 813C2F7651B2E121269D0A2A /* HealthDataProvider.swift */; };
+		63F0165005BFEA0E84E384B2 /* MockDataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = C23E421EA45CE66F040DAF66 /* MockDataSource.swift */; };
+		64706A74C6161A0690E2E4E8 /* ForgeWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F211A9B0738226FF27BC4AE6 /* ForgeWatchApp.swift */; };
+		65FF368D2BE5D48EF1FE532F /* GraphData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4F5253A15D19337A941866B /* GraphData.swift */; };
+		69B8837E99840ACBA51D0F2D /* HabitLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F3EA34DB292F37D78C8EF71 /* HabitLog.swift */; };
+		6AC612C9ABDE6167499B2D7B /* HabitRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4210EF3ED9D32A0BF207CC5D /* HabitRow.swift */; };
+		6E718AD85C56C25575DE0BF0 /* RecommendationLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA5AB3878962912233F2D78B /* RecommendationLibrary.swift */; };
+		75735C564EC973C9E4946480 /* QuickLogSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E0016D21DC6FC3DCFF9ACFA /* QuickLogSheet.swift */; };
+		7BCD0B081C98AC8C3844D03A /* WatchConnectivity.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F420218CB186E26F3B693814 /* WatchConnectivity.framework */; };
+		7DAB4BA2AF1911267810A7CF /* Identity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B0802C79861C18587756B7B /* Identity.swift */; };
+		819F9ADF29555842F17C9673 /* OrganismGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD2CECACAED4514AA1428F2E /* OrganismGeometry.swift */; };
+		84CB88E5205405AD592494A0 /* WatchSender.swift in Sources */ = {isa = PBXBuildFile; fileRef = 806047FF3EDABA17BA21AE5E /* WatchSender.swift */; };
+		86DF2F936ACC18A103D1C6F9 /* HealthKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 76267FACAE4D1CAFD373B13C /* HealthKit.framework */; };
+		91530ED604C0AFD778AF23A3 /* Color+Hex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 542F06FAF553E2BDEBBDD020 /* Color+Hex.swift */; };
+		919F1F8F443C3F2CC51810EA /* Seeder.swift in Sources */ = {isa = PBXBuildFile; fileRef = D82EAA4B857AE9E2D7E6DB14 /* Seeder.swift */; };
+		946CA438AF794EE54E826ECD /* HealthKitProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19497F56F5C9B91EA47E26F5 /* HealthKitProbe.swift */; };
+		A3D7C161DFA12DAAEACC067C /* Book.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFD1618DD5A3D4D76A8F99C8 /* Book.swift */; };
+		AB3A68E4A397B72E49D91DB4 /* IdentityGraphView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC92629757C3C5D28FA96212 /* IdentityGraphView.swift */; };
+		B23EC8C4B39412EDBF9057AF /* IdentityWheelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EAEBE044ABEEF93D3041E6C /* IdentityWheelView.swift */; };
+		B8A8D839B2EBFAC1DD2E2C2B /* Activity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91A2195530BE862010D46B6A /* Activity.swift */; };
+		BCB359D0CF4C964CF197486F /* GraphNodeDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E1A18F223587AB43CFDBCC2 /* GraphNodeDetailView.swift */; };
+		C83D180F8F8B15B092395151 /* LeetCodeTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12C09907A55FF234359283D8 /* LeetCodeTrack.swift */; };
+		CB07CA8DE96008AD68F500C9 /* DomainSignal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2014312E84C2228A761EDB1D /* DomainSignal.swift */; };
+		CE3D842D6F4E61FB18A1E757 /* AnalyticsEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B685ED6BE3FEDCB2F0892F2D /* AnalyticsEngine.swift */; };
+		CF485525059DFC33BBB30B2D /* SensorBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02318E151E65C9DE03EF9F69 /* SensorBridge.swift */; };
+		D0B95CCE8B0F62AF0F1D3CA8 /* NudgeEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 076130DDE4C2E482ED3D57A4 /* NudgeEngine.swift */; };
+		D66AD0C51F8CC1D59AA682E4 /* AnalyticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D81BD3131B1999EC0C9C0372 /* AnalyticsView.swift */; };
+		DC4DEC82194D3C3FD5E5483F /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FA60AD1431D0D0F8E0AE576 /* MainTabView.swift */; };
+		DCEFDB695A2688A6653E3889 /* DataSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98EA13A1E16E6FEAB7DD5079 /* DataSource.swift */; };
+		DD1FDB5BD21A2D6E5035D4D9 /* Grape in Frameworks */ = {isa = PBXBuildFile; productRef = 0091FDFED2031A681307EF88 /* Grape */; };
+		E583353AA0986A5D849178D0 /* OrganismInteractionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DFBB9E01818488A62264C29 /* OrganismInteractionTests.swift */; };
+		EC2922B76B747B1AD7A6BCD2 /* ForgeWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 32CD955AB86A1396DA9D8CC4 /* ForgeWatch.app */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		EFB9B5A80B7708CB06E4514C /* Scoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A9C0BCDD7F209069F5D6D79 /* Scoring.swift */; };
+		FC8399BC3A2DC8C4500C6F09 /* Recommendation.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAF6F101E3A4D12017ADAD85 /* Recommendation.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		1853ED7F177D7138E479E34C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DD0290201C0E580E7A86156E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B86A17B415789897E93F9B10;
+			remoteInfo = Forge;
+		};
+		3A0E056176FF284C94591B3C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DD0290201C0E580E7A86156E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BE45730CD0210B553EA333A3;
+			remoteInfo = ForgeWatch;
+		};
+		3CCC01E0491824D759E4FCDD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DD0290201C0E580E7A86156E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B86A17B415789897E93F9B10;
+			remoteInfo = Forge;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		D2351596A0689382E893EB28 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				EC2922B76B747B1AD7A6BCD2 /* ForgeWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		02318E151E65C9DE03EF9F69 /* SensorBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorBridge.swift; sourceTree = "<group>"; };
+		076130DDE4C2E482ED3D57A4 /* NudgeEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NudgeEngine.swift; sourceTree = "<group>"; };
+		083616D473CEA14CCE83E1B6 /* ForgeTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ForgeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		0EAEBE044ABEEF93D3041E6C /* IdentityWheelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityWheelView.swift; sourceTree = "<group>"; };
+		12C09907A55FF234359283D8 /* LeetCodeTrack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeetCodeTrack.swift; sourceTree = "<group>"; };
+		1834DBE3709F8D800FD3F876 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		185AA561E3A323C3082E210F /* IdentityTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityTabView.swift; sourceTree = "<group>"; };
+		19497F56F5C9B91EA47E26F5 /* HealthKitProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitProbe.swift; sourceTree = "<group>"; };
+		1E7696EB83F7F58D4387F6F3 /* MockHealthProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockHealthProvider.swift; sourceTree = "<group>"; };
+		2014312E84C2228A761EDB1D /* DomainSignal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DomainSignal.swift; sourceTree = "<group>"; };
+		2E1A18F223587AB43CFDBCC2 /* GraphNodeDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphNodeDetailView.swift; sourceTree = "<group>"; };
+		31685D47D31E3DDDC140AB5A /* ForgeUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ForgeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		32CD955AB86A1396DA9D8CC4 /* ForgeWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ForgeWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		33B98CC97993F0346C35B067 /* SignalNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignalNormalizer.swift; sourceTree = "<group>"; };
+		4210EF3ED9D32A0BF207CC5D /* HabitRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitRow.swift; sourceTree = "<group>"; };
+		4A9C0BCDD7F209069F5D6D79 /* Scoring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scoring.swift; sourceTree = "<group>"; };
+		4B0802C79861C18587756B7B /* Identity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Identity.swift; sourceTree = "<group>"; };
+		4EF990BDB6D98A59EE340651 /* Domain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Domain.swift; sourceTree = "<group>"; };
+		4FA60AD1431D0D0F8E0AE576 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
+		542F06FAF553E2BDEBBDD020 /* Color+Hex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Hex.swift"; sourceTree = "<group>"; };
+		57833615AA9998B1461ACCFF /* AwakeningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AwakeningView.swift; sourceTree = "<group>"; };
+		59A46BB2C64FF99019D1FFFD /* ScoringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoringTests.swift; sourceTree = "<group>"; };
+		5A2A3B643D0EB20A9B89DFE7 /* WatchContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchContentView.swift; sourceTree = "<group>"; };
+		5DDD4E6C6B9D7418EB682515 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		5FDA55941BDB098A23EAE9CF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		685189B04A0B2B76ED407797 /* OrganismHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrganismHomeView.swift; sourceTree = "<group>"; };
+		6DFBB9E01818488A62264C29 /* OrganismInteractionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrganismInteractionTests.swift; sourceTree = "<group>"; };
+		6E0016D21DC6FC3DCFF9ACFA /* QuickLogSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickLogSheet.swift; sourceTree = "<group>"; };
+		6F3EA34DB292F37D78C8EF71 /* HabitLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitLog.swift; sourceTree = "<group>"; };
+		749A89F267D1A0D041EF32D9 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		76267FACAE4D1CAFD373B13C /* HealthKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = HealthKit.framework; path = System/Library/Frameworks/HealthKit.framework; sourceTree = SDKROOT; };
+		806047FF3EDABA17BA21AE5E /* WatchSender.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSender.swift; sourceTree = "<group>"; };
+		813C2F7651B2E121269D0A2A /* HealthDataProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthDataProvider.swift; sourceTree = "<group>"; };
+		91A2195530BE862010D46B6A /* Activity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Activity.swift; sourceTree = "<group>"; };
+		98EA13A1E16E6FEAB7DD5079 /* DataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataSource.swift; sourceTree = "<group>"; };
+		99AF1370DCB005738F2BFAC3 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		99E1620E643C44619BB9DBDE /* IdentityForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityForm.swift; sourceTree = "<group>"; };
+		9CAF136A2212C7BAAD8461CD /* ForgeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeApp.swift; sourceTree = "<group>"; };
+		9E7F48DD94BB2C297DBC355C /* LiveHealthProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveHealthProvider.swift; sourceTree = "<group>"; };
+		A2E546423B9974050FD1DCA5 /* Habit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Habit.swift; sourceTree = "<group>"; };
+		A4F5253A15D19337A941866B /* GraphData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphData.swift; sourceTree = "<group>"; };
+		A5B6BA9AF6F821DBBF560862 /* HealthKitManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitManager.swift; sourceTree = "<group>"; };
+		AE61C3B3407524B66D0CB88F /* HabitDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HabitDetailView.swift; sourceTree = "<group>"; };
+		B685ED6BE3FEDCB2F0892F2D /* AnalyticsEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsEngine.swift; sourceTree = "<group>"; };
+		B8C9A59E5B07C7D1B2F352E1 /* Forge.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Forge.entitlements; sourceTree = "<group>"; };
+		C23E421EA45CE66F040DAF66 /* MockDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockDataSource.swift; sourceTree = "<group>"; };
+		CA5AB3878962912233F2D78B /* RecommendationLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecommendationLibrary.swift; sourceTree = "<group>"; };
+		CAF6F101E3A4D12017ADAD85 /* Recommendation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recommendation.swift; sourceTree = "<group>"; };
+		CC92629757C3C5D28FA96212 /* IdentityGraphView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityGraphView.swift; sourceTree = "<group>"; };
+		CD2CECACAED4514AA1428F2E /* OrganismGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrganismGeometry.swift; sourceTree = "<group>"; };
+		CFD1618DD5A3D4D76A8F99C8 /* Book.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Book.swift; sourceTree = "<group>"; };
+		D81BD3131B1999EC0C9C0372 /* AnalyticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsView.swift; sourceTree = "<group>"; };
+		D82EAA4B857AE9E2D7E6DB14 /* Seeder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Seeder.swift; sourceTree = "<group>"; };
+		E1A9E44574F7670E0CAA359B /* DayState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayState.swift; sourceTree = "<group>"; };
+		E1BE04D243951925B46703A9 /* WatchScoreModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchScoreModel.swift; sourceTree = "<group>"; };
+		EAD57FE43439B2C292022C07 /* Forge.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Forge.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F211A9B0738226FF27BC4AE6 /* ForgeWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgeWatchApp.swift; sourceTree = "<group>"; };
+		F420218CB186E26F3B693814 /* WatchConnectivity.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WatchConnectivity.framework; path = System/Library/Frameworks/WatchConnectivity.framework; sourceTree = SDKROOT; };
+		F58AD3A310AFCB80119EAC91 /* LiveSensorDataSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveSensorDataSource.swift; sourceTree = "<group>"; };
+		FB35209C9EA36CAFAB1F9513 /* DomainDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DomainDetailSheet.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		08B31B6D773D6982551855DF /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DD1FDB5BD21A2D6E5035D4D9 /* Grape in Frameworks */,
+				86DF2F936ACC18A103D1C6F9 /* HealthKit.framework in Frameworks */,
+				016B34514D17F659301124C9 /* WatchConnectivity.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FE3809C90BAEC7043C11260A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7BCD0B081C98AC8C3844D03A /* WatchConnectivity.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		12AB24B565BE3C92845F4D3B /* Organism */ = {
+			isa = PBXGroup;
+			children = (
+				FB35209C9EA36CAFAB1F9513 /* DomainDetailSheet.swift */,
+				CD2CECACAED4514AA1428F2E /* OrganismGeometry.swift */,
+				685189B04A0B2B76ED407797 /* OrganismHomeView.swift */,
+				6E0016D21DC6FC3DCFF9ACFA /* QuickLogSheet.swift */,
+			);
+			path = Organism;
+			sourceTree = "<group>";
+		};
+		1922A1C44C7907E55CC62E97 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				91A2195530BE862010D46B6A /* Activity.swift */,
+				CFD1618DD5A3D4D76A8F99C8 /* Book.swift */,
+				E1A9E44574F7670E0CAA359B /* DayState.swift */,
+				4EF990BDB6D98A59EE340651 /* Domain.swift */,
+				A2E546423B9974050FD1DCA5 /* Habit.swift */,
+				6F3EA34DB292F37D78C8EF71 /* HabitLog.swift */,
+				4B0802C79861C18587756B7B /* Identity.swift */,
+				12C09907A55FF234359283D8 /* LeetCodeTrack.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		29B6AAFAF781E5D99311B373 /* Recommendations */ = {
+			isa = PBXGroup;
+			children = (
+				CAF6F101E3A4D12017ADAD85 /* Recommendation.swift */,
+				CA5AB3878962912233F2D78B /* RecommendationLibrary.swift */,
+			);
+			path = Recommendations;
+			sourceTree = "<group>";
+		};
+		2C8B2C7CC971853C26E7FEFE /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				542F06FAF553E2BDEBBDD020 /* Color+Hex.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		2E2534B47D338B2B72CA4617 /* Graph */ = {
+			isa = PBXGroup;
+			children = (
+				A4F5253A15D19337A941866B /* GraphData.swift */,
+				2E1A18F223587AB43CFDBCC2 /* GraphNodeDetailView.swift */,
+				CC92629757C3C5D28FA96212 /* IdentityGraphView.swift */,
+			);
+			path = Graph;
+			sourceTree = "<group>";
+		};
+		4D92E0C67E2F7B85FC426E2E /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				EAD57FE43439B2C292022C07 /* Forge.app */,
+				083616D473CEA14CCE83E1B6 /* ForgeTests.xctest */,
+				31685D47D31E3DDDC140AB5A /* ForgeUITests.xctest */,
+				32CD955AB86A1396DA9D8CC4 /* ForgeWatch.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		4F062E2DF859AAF2C29D92D5 /* Pipeline */ = {
+			isa = PBXGroup;
+			children = (
+				98EA13A1E16E6FEAB7DD5079 /* DataSource.swift */,
+				2014312E84C2228A761EDB1D /* DomainSignal.swift */,
+				F58AD3A310AFCB80119EAC91 /* LiveSensorDataSource.swift */,
+				C23E421EA45CE66F040DAF66 /* MockDataSource.swift */,
+				33B98CC97993F0346C35B067 /* SignalNormalizer.swift */,
+			);
+			path = Pipeline;
+			sourceTree = "<group>";
+		};
+		6F43541DEB1F12B5569BC1EC /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				5DDD4E6C6B9D7418EB682515 /* OnboardingView.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
+		7554DA197F54F87790DA6A6D /* Today */ = {
+			isa = PBXGroup;
+			children = (
+				4210EF3ED9D32A0BF207CC5D /* HabitRow.swift */,
+				0EAEBE044ABEEF93D3041E6C /* IdentityWheelView.swift */,
+				99AF1370DCB005738F2BFAC3 /* TodayView.swift */,
+			);
+			path = Today;
+			sourceTree = "<group>";
+		};
+		81A9E7A694BFCED4577CA149 /* Analytics */ = {
+			isa = PBXGroup;
+			children = (
+				D81BD3131B1999EC0C9C0372 /* AnalyticsView.swift */,
+			);
+			path = Analytics;
+			sourceTree = "<group>";
+		};
+		8C9DCC065B79DE75308D7A32 /* Detail */ = {
+			isa = PBXGroup;
+			children = (
+				AE61C3B3407524B66D0CB88F /* HabitDetailView.swift */,
+			);
+			path = Detail;
+			sourceTree = "<group>";
+		};
+		A8EDD928972BE9F7AD6E8768 /* ForgeTests */ = {
+			isa = PBXGroup;
+			children = (
+				59A46BB2C64FF99019D1FFFD /* ScoringTests.swift */,
+			);
+			path = ForgeTests;
+			sourceTree = "<group>";
+		};
+		A93B036E8903DAFDA386EB91 /* ForgeWatch */ = {
+			isa = PBXGroup;
+			children = (
+				F211A9B0738226FF27BC4AE6 /* ForgeWatchApp.swift */,
+				5A2A3B643D0EB20A9B89DFE7 /* WatchContentView.swift */,
+				E1BE04D243951925B46703A9 /* WatchScoreModel.swift */,
+			);
+			path = ForgeWatch;
+			sourceTree = "<group>";
+		};
+		AAF3AF338100C0CD97CE3B7F /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				76267FACAE4D1CAFD373B13C /* HealthKit.framework */,
+				F420218CB186E26F3B693814 /* WatchConnectivity.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		AD45878B1CB278F63EBB6B17 /* HealthKit */ = {
+			isa = PBXGroup;
+			children = (
+				A5B6BA9AF6F821DBBF560862 /* HealthKitManager.swift */,
+				19497F56F5C9B91EA47E26F5 /* HealthKitProbe.swift */,
+				02318E151E65C9DE03EF9F69 /* SensorBridge.swift */,
+			);
+			path = HealthKit;
+			sourceTree = "<group>";
+		};
+		AD841792A0C2E00A75E20811 /* Health */ = {
+			isa = PBXGroup;
+			children = (
+				813C2F7651B2E121269D0A2A /* HealthDataProvider.swift */,
+				9E7F48DD94BB2C297DBC355C /* LiveHealthProvider.swift */,
+				1E7696EB83F7F58D4387F6F3 /* MockHealthProvider.swift */,
+			);
+			path = Health;
+			sourceTree = "<group>";
+		};
+		C16AA8DB5520D6DF44AD80CB /* Watch */ = {
+			isa = PBXGroup;
+			children = (
+				806047FF3EDABA17BA21AE5E /* WatchSender.swift */,
+			);
+			path = Watch;
+			sourceTree = "<group>";
+		};
+		C2F55FECA6C513292A72CB6A /* Analytics */ = {
+			isa = PBXGroup;
+			children = (
+				B685ED6BE3FEDCB2F0892F2D /* AnalyticsEngine.swift */,
+			);
+			path = Analytics;
+			sourceTree = "<group>";
+		};
+		C31349E3F02EFC1031777538 /* ForgeUITests */ = {
+			isa = PBXGroup;
+			children = (
+				6DFBB9E01818488A62264C29 /* OrganismInteractionTests.swift */,
+			);
+			path = ForgeUITests;
+			sourceTree = "<group>";
+		};
+		D5479B06FB8CE58CF61829A6 /* Awakening */ = {
+			isa = PBXGroup;
+			children = (
+				57833615AA9998B1461ACCFF /* AwakeningView.swift */,
+			);
+			path = Awakening;
+			sourceTree = "<group>";
+		};
+		DD5E2466335F3E5F02761415 /* Forge */ = {
+			isa = PBXGroup;
+			children = (
+				1834DBE3709F8D800FD3F876 /* Assets.xcassets */,
+				B8C9A59E5B07C7D1B2F352E1 /* Forge.entitlements */,
+				5FDA55941BDB098A23EAE9CF /* Info.plist */,
+				C2F55FECA6C513292A72CB6A /* Analytics */,
+				F58E162190EDFBD34CC2D4B6 /* App */,
+				EDBCF01A8878363758769479 /* Forms */,
+				2E2534B47D338B2B72CA4617 /* Graph */,
+				AD841792A0C2E00A75E20811 /* Health */,
+				AD45878B1CB278F63EBB6B17 /* HealthKit */,
+				1922A1C44C7907E55CC62E97 /* Models */,
+				E873D0E64535D232B802F3F3 /* Nudges */,
+				4F062E2DF859AAF2C29D92D5 /* Pipeline */,
+				29B6AAFAF781E5D99311B373 /* Recommendations */,
+				EC02EF69E6D2256F6996879A /* Scoring */,
+				F61F6E1539D7D02F58D1943D /* Views */,
+				C16AA8DB5520D6DF44AD80CB /* Watch */,
+			);
+			path = Forge;
+			sourceTree = "<group>";
+		};
+		E873D0E64535D232B802F3F3 /* Nudges */ = {
+			isa = PBXGroup;
+			children = (
+				076130DDE4C2E482ED3D57A4 /* NudgeEngine.swift */,
+			);
+			path = Nudges;
+			sourceTree = "<group>";
+		};
+		EC02EF69E6D2256F6996879A /* Scoring */ = {
+			isa = PBXGroup;
+			children = (
+				4A9C0BCDD7F209069F5D6D79 /* Scoring.swift */,
+			);
+			path = Scoring;
+			sourceTree = "<group>";
+		};
+		EDBCF01A8878363758769479 /* Forms */ = {
+			isa = PBXGroup;
+			children = (
+				99E1620E643C44619BB9DBDE /* IdentityForm.swift */,
+				D5479B06FB8CE58CF61829A6 /* Awakening */,
+				12AB24B565BE3C92845F4D3B /* Organism */,
+			);
+			path = Forms;
+			sourceTree = "<group>";
+		};
+		EFCB33EBE3812EE38333409F = {
+			isa = PBXGroup;
+			children = (
+				DD5E2466335F3E5F02761415 /* Forge */,
+				A8EDD928972BE9F7AD6E8768 /* ForgeTests */,
+				C31349E3F02EFC1031777538 /* ForgeUITests */,
+				A93B036E8903DAFDA386EB91 /* ForgeWatch */,
+				AAF3AF338100C0CD97CE3B7F /* Frameworks */,
+				4D92E0C67E2F7B85FC426E2E /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F58E162190EDFBD34CC2D4B6 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				9CAF136A2212C7BAAD8461CD /* ForgeApp.swift */,
+				D82EAA4B857AE9E2D7E6DB14 /* Seeder.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		F61F6E1539D7D02F58D1943D /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				4FA60AD1431D0D0F8E0AE576 /* MainTabView.swift */,
+				749A89F267D1A0D041EF32D9 /* RootView.swift */,
+				81A9E7A694BFCED4577CA149 /* Analytics */,
+				8C9DCC065B79DE75308D7A32 /* Detail */,
+				FEE5A8AB719155067A9E1CAA /* IdentityTab */,
+				6F43541DEB1F12B5569BC1EC /* Onboarding */,
+				2C8B2C7CC971853C26E7FEFE /* Shared */,
+				7554DA197F54F87790DA6A6D /* Today */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		FEE5A8AB719155067A9E1CAA /* IdentityTab */ = {
+			isa = PBXGroup;
+			children = (
+				185AA561E3A323C3082E210F /* IdentityTabView.swift */,
+			);
+			path = IdentityTab;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		048EF5FF280B1128083FAB7B /* ForgeUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6BC4550D616EC74797620FCA /* Build configuration list for PBXNativeTarget "ForgeUITests" */;
+			buildPhases = (
+				F3113D6B5AD30C2FC45B1C87 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D3E0091C3B64DA6AF6FB0103 /* PBXTargetDependency */,
+			);
+			name = ForgeUITests;
+			packageProductDependencies = (
+			);
+			productName = ForgeUITests;
+			productReference = 31685D47D31E3DDDC140AB5A /* ForgeUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		B86A17B415789897E93F9B10 /* Forge */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 14C3B2F58A3E154141422499 /* Build configuration list for PBXNativeTarget "Forge" */;
+			buildPhases = (
+				54A6215C61489CB2E4C48797 /* Sources */,
+				A16CEC7F4CECFBE8099E0D0C /* Resources */,
+				08B31B6D773D6982551855DF /* Frameworks */,
+				D2351596A0689382E893EB28 /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FC07AC1873179F7E46C07DD0 /* PBXTargetDependency */,
+			);
+			name = Forge;
+			packageProductDependencies = (
+				0091FDFED2031A681307EF88 /* Grape */,
+			);
+			productName = Forge;
+			productReference = EAD57FE43439B2C292022C07 /* Forge.app */;
+			productType = "com.apple.product-type.application";
+		};
+		BE45730CD0210B553EA333A3 /* ForgeWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9119696ABF2DAAFBCA9AABD1 /* Build configuration list for PBXNativeTarget "ForgeWatch" */;
+			buildPhases = (
+				E4C6E3503E0533234FD159DB /* Sources */,
+				FE3809C90BAEC7043C11260A /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ForgeWatch;
+			packageProductDependencies = (
+			);
+			productName = ForgeWatch;
+			productReference = 32CD955AB86A1396DA9D8CC4 /* ForgeWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		E67681C8A3FB60D1A136A1E4 /* ForgeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FEAA56CCDEB51C2BA172EB8E /* Build configuration list for PBXNativeTarget "ForgeTests" */;
+			buildPhases = (
+				0F3390C797B685858251930A /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EEE0D85C94E4F1E6D58FDEBB /* PBXTargetDependency */,
+			);
+			name = ForgeTests;
+			packageProductDependencies = (
+			);
+			productName = ForgeTests;
+			productReference = 083616D473CEA14CCE83E1B6 /* ForgeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		DD0290201C0E580E7A86156E /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					048EF5FF280B1128083FAB7B = {
+						TestTargetID = B86A17B415789897E93F9B10;
+					};
+					B86A17B415789897E93F9B10 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					BE45730CD0210B553EA333A3 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 6CD494A99F804B5C2D6C9DD2 /* Build configuration list for PBXProject "Forge" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = EFCB33EBE3812EE38333409F;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				66B03A9A54E46BBF0D8C321F /* XCRemoteSwiftPackageReference "Grape" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4D92E0C67E2F7B85FC426E2E /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B86A17B415789897E93F9B10 /* Forge */,
+				E67681C8A3FB60D1A136A1E4 /* ForgeTests */,
+				048EF5FF280B1128083FAB7B /* ForgeUITests */,
+				BE45730CD0210B553EA333A3 /* ForgeWatch */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A16CEC7F4CECFBE8099E0D0C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				37A92AD4DD3591A6CE898B21 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0F3390C797B685858251930A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				535AFA1E04A722572BA8F861 /* ScoringTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		54A6215C61489CB2E4C48797 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B8A8D839B2EBFAC1DD2E2C2B /* Activity.swift in Sources */,
+				CE3D842D6F4E61FB18A1E757 /* AnalyticsEngine.swift in Sources */,
+				D66AD0C51F8CC1D59AA682E4 /* AnalyticsView.swift in Sources */,
+				148D4BAEE8C3940881D74FE4 /* AwakeningView.swift in Sources */,
+				A3D7C161DFA12DAAEACC067C /* Book.swift in Sources */,
+				91530ED604C0AFD778AF23A3 /* Color+Hex.swift in Sources */,
+				DCEFDB695A2688A6653E3889 /* DataSource.swift in Sources */,
+				5666DDF07D2DE1E481D70A4B /* DayState.swift in Sources */,
+				3C86E66AA94E08796475B28D /* Domain.swift in Sources */,
+				062E4AB961D3E0B58D839695 /* DomainDetailSheet.swift in Sources */,
+				CB07CA8DE96008AD68F500C9 /* DomainSignal.swift in Sources */,
+				23C454AB11A7E777C571ED1D /* ForgeApp.swift in Sources */,
+				65FF368D2BE5D48EF1FE532F /* GraphData.swift in Sources */,
+				BCB359D0CF4C964CF197486F /* GraphNodeDetailView.swift in Sources */,
+				1F07FFC489EA8EFF767CF834 /* Habit.swift in Sources */,
+				1005C763DD4CB1B1B1A383D5 /* HabitDetailView.swift in Sources */,
+				69B8837E99840ACBA51D0F2D /* HabitLog.swift in Sources */,
+				6AC612C9ABDE6167499B2D7B /* HabitRow.swift in Sources */,
+				5F21FE10EE3FCEC6167C71D4 /* HealthDataProvider.swift in Sources */,
+				3AAC07A190D53008BF1ED2B1 /* HealthKitManager.swift in Sources */,
+				946CA438AF794EE54E826ECD /* HealthKitProbe.swift in Sources */,
+				7DAB4BA2AF1911267810A7CF /* Identity.swift in Sources */,
+				388D0DF49B815E06D7D213B8 /* IdentityForm.swift in Sources */,
+				AB3A68E4A397B72E49D91DB4 /* IdentityGraphView.swift in Sources */,
+				4F4CB7CBF5DFE4182799A2FE /* IdentityTabView.swift in Sources */,
+				B23EC8C4B39412EDBF9057AF /* IdentityWheelView.swift in Sources */,
+				C83D180F8F8B15B092395151 /* LeetCodeTrack.swift in Sources */,
+				03743F3B2342E83D9C00917C /* LiveHealthProvider.swift in Sources */,
+				3501C507C5B3F57D4BDB974E /* LiveSensorDataSource.swift in Sources */,
+				DC4DEC82194D3C3FD5E5483F /* MainTabView.swift in Sources */,
+				63F0165005BFEA0E84E384B2 /* MockDataSource.swift in Sources */,
+				2AD83AC239F8AB7C6956E364 /* MockHealthProvider.swift in Sources */,
+				D0B95CCE8B0F62AF0F1D3CA8 /* NudgeEngine.swift in Sources */,
+				44C86964992E83F761F1A755 /* OnboardingView.swift in Sources */,
+				819F9ADF29555842F17C9673 /* OrganismGeometry.swift in Sources */,
+				2B8A5B9B5E1AAD0857D85B24 /* OrganismHomeView.swift in Sources */,
+				75735C564EC973C9E4946480 /* QuickLogSheet.swift in Sources */,
+				FC8399BC3A2DC8C4500C6F09 /* Recommendation.swift in Sources */,
+				6E718AD85C56C25575DE0BF0 /* RecommendationLibrary.swift in Sources */,
+				5C15B18FC06E66A7069A8F63 /* RootView.swift in Sources */,
+				EFB9B5A80B7708CB06E4514C /* Scoring.swift in Sources */,
+				919F1F8F443C3F2CC51810EA /* Seeder.swift in Sources */,
+				CF485525059DFC33BBB30B2D /* SensorBridge.swift in Sources */,
+				02E550D1B2388086E39DDB39 /* SignalNormalizer.swift in Sources */,
+				2D2EAF26F4B2432D5A865E7C /* TodayView.swift in Sources */,
+				84CB88E5205405AD592494A0 /* WatchSender.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E4C6E3503E0533234FD159DB /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				64706A74C6161A0690E2E4E8 /* ForgeWatchApp.swift in Sources */,
+				55318FBD0D9889F8DE518FB0 /* WatchContentView.swift in Sources */,
+				31F713BF1D4CFF2D99272BF9 /* WatchScoreModel.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F3113D6B5AD30C2FC45B1C87 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E583353AA0986A5D849178D0 /* OrganismInteractionTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		D3E0091C3B64DA6AF6FB0103 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B86A17B415789897E93F9B10 /* Forge */;
+			targetProxy = 3CCC01E0491824D759E4FCDD /* PBXContainerItemProxy */;
+		};
+		EEE0D85C94E4F1E6D58FDEBB /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B86A17B415789897E93F9B10 /* Forge */;
+			targetProxy = 1853ED7F177D7138E479E34C /* PBXContainerItemProxy */;
+		};
+		FC07AC1873179F7E46C07DD0 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BE45730CD0210B553EA333A3 /* ForgeWatch */;
+			targetProxy = 3A0E056176FF284C94591B3C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		37237D8E2CB2E31D541748FB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sanjeeviutchav.forgeUITests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Forge;
+			};
+			name = Debug;
+		};
+		442FDACF09C5FC0D7B846F4F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = NO;
+				INFOPLIST_FILE = Forge/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sanjeeviutchav.forge;
+				PRODUCT_MODULE_NAME = Forge;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		5F3EE62C5E2894F15CF4C802 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Forge;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.sanjeeviutchav.forge;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sanjeeviutchav.forge.watchkitapp;
+				PRODUCT_MODULE_NAME = ForgeWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Debug;
+		};
+		6161F1C8570A23B93DE3C5C6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sanjeeviutchav.forgeTests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Forge.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Forge";
+			};
+			name = Release;
+		};
+		ADFDCA4C5D72A86C4098208A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sanjeeviutchav.forgeTests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Forge.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Forge";
+			};
+			name = Debug;
+		};
+		AF7B7C6608444234562BD549 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		BABE6FBABB009ABC6B5201BA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sanjeeviutchav.forgeUITests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Forge;
+			};
+			name = Release;
+		};
+		CA5431A0961D90652011889D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
+				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = NO;
+				INFOPLIST_FILE = Forge/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sanjeeviutchav.forge;
+				PRODUCT_MODULE_NAME = Forge;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		DCC2F712BBF791A5AA4F603C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		FBAD726A8ECB20A7F2AEF884 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Forge;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.sanjeeviutchav.forge;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sanjeeviutchav.forge.watchkitapp;
+				PRODUCT_MODULE_NAME = ForgeWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		14C3B2F58A3E154141422499 /* Build configuration list for PBXNativeTarget "Forge" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				442FDACF09C5FC0D7B846F4F /* Debug */,
+				CA5431A0961D90652011889D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6BC4550D616EC74797620FCA /* Build configuration list for PBXNativeTarget "ForgeUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				37237D8E2CB2E31D541748FB /* Debug */,
+				BABE6FBABB009ABC6B5201BA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6CD494A99F804B5C2D6C9DD2 /* Build configuration list for PBXProject "Forge" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DCC2F712BBF791A5AA4F603C /* Debug */,
+				AF7B7C6608444234562BD549 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9119696ABF2DAAFBCA9AABD1 /* Build configuration list for PBXNativeTarget "ForgeWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5F3EE62C5E2894F15CF4C802 /* Debug */,
+				FBAD726A8ECB20A7F2AEF884 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		FEAA56CCDEB51C2BA172EB8E /* Build configuration list for PBXNativeTarget "ForgeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				ADFDCA4C5D72A86C4098208A /* Debug */,
+				6161F1C8570A23B93DE3C5C6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		66B03A9A54E46BBF0D8C321F /* XCRemoteSwiftPackageReference "Grape" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/swiftgraphs/Grape";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.1.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		0091FDFED2031A681307EF88 /* Grape */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 66B03A9A54E46BBF0D8C321F /* XCRemoteSwiftPackageReference "Grape" */;
+			productName = Grape;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = DD0290201C0E580E7A86156E /* Project object */;
+}

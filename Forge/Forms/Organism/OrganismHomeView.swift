@@ -1,0 +1,568 @@
+import SwiftUI
+import SwiftData
+
+// MARK: - Organism home (M2 flagship renderer)
+
+/// Full-screen living organism. No tab bar — the organism IS the screen.
+/// Conforms to IdentityFormRenderer so it's swappable with future forms.
+struct OrganismHomeView: View, IdentityFormRenderer {
+    let identity: Identity
+    let signals:  [DomainSignal]
+    let score:    DailyScore
+    let report:   AnalyticsReport
+    let nudges:   [Nudge]
+
+    @Environment(\.modelContext)   private var context
+    @Environment(\.scenePhase)     private var scenePhase
+    @Environment(SignalNormalizer.self) private var normalizer
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(ActiveHealthProvider.self) private var healthProvider
+
+    @State private var breathScale: CGFloat = 1.0
+    @State private var urgencyBeat: Bool = false      // flips to drive pulsing red rings
+    @State private var selectedDomain: Domain? = nil
+    @State private var selectedUrgentDomain: Domain? = nil   // quick-log sheet
+    @State private var showAnalytics  = false
+    @State private var showIdentity   = false
+    @State private var showGraph      = false
+    @State private var showSettings   = false
+
+    // Pass 3 — growth tween
+    @State private var geoSize: CGSize = .zero
+    @State private var displayLimbs: [LimbGeometry] = []
+    @State private var fromLimbs: [LimbGeometry] = []
+    @State private var tweenProgress: Double = 1.0
+    @State private var trunkPoints: (start: CGPoint, end: CGPoint) = (.zero, .zero)
+
+    private var isRestDay: Bool {
+        DayState.find(for: .now, in: context)?.isRestDay ?? false
+    }
+    private var todayScore: DailyScore {
+        computeScore(domains: identity.domains, date: .now, isRestDay: isRestDay)
+    }
+
+    /// Stable fingerprint of semantic signal content.
+    /// Changes when any habit's value changes; stays the same if normalizer
+    /// re-emits identical data (avoids spurious growth tweens).
+    private var signalFingerprint: String {
+        signals
+            .map { "\($0.domainID)-\($0.habitID ?? "")-\(String(format: "%.3f", $0.value))" }
+            .sorted()
+            .joined(separator: "|")
+    }
+
+    var body: some View {
+        ZStack {
+            // Void background
+            (Color(hex: "050508") ?? Color.black).ignoresSafeArea()
+
+            // Core glow — radiates when score is high
+            coreGlow
+
+            // The organism
+            GeometryReader { _ in
+                ZStack {
+                    OrganismCanvas(
+                        fromLimbs:     fromLimbs,
+                        toLimbs:       displayLimbs,
+                        tweenProgress: tweenProgress,
+                        trunkStart:    trunkPoints.start,
+                        trunkEnd:      trunkPoints.end,
+                        totalScore:    score.total,
+                        isRestDay:     isRestDay
+                    )
+                    .scaleEffect(breathScale, anchor: .bottom)
+
+                    // Urgency pulse rings — SwiftUI-animated, non-interactive
+                    ForEach(displayLimbs.filter { $0.isUrgent }) { limb in
+                        let ringD = limb.thickness + 24
+                        Circle()
+                            .stroke(Color(hex: "FF3B30")!, lineWidth: 2.5)
+                            .frame(width: ringD, height: ringD)
+                            .opacity(reduceMotion ? 0.65 : (urgencyBeat ? 0.72 : 0.28))
+                            .scaleEffect(reduceMotion ? 1.0 : (urgencyBeat ? 1.30 : 0.78))
+                            .blur(radius: reduceMotion ? 0 : (urgencyBeat ? 6 : 1))
+                            .animation(
+                                reduceMotion ? .none :
+                                    .easeInOut(duration: 1.8).repeatForever(autoreverses: true),
+                                value: urgencyBeat
+                            )
+                            .position(limb.hitCentre)
+                            .allowsHitTesting(false)
+                    }
+
+                    // Hit areas — urgent limbs open quick-log, others open full sheet
+                    ForEach(displayLimbs) { limb in
+                        Button {
+                            if limb.isUrgent {
+                                selectedUrgentDomain = limb.domain
+                            } else {
+                                selectedDomain = limb.domain
+                            }
+                        } label: {
+                            Circle()
+                                .fill(Color.clear)
+                                .frame(width: 70, height: 70)
+                                .contentShape(Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .position(limb.hitCentre)
+                    }
+                }
+                // Capture size and seed initial geometry once the layout is known
+                .onGeometryChange(for: CGSize.self, of: { $0.size }) { newSize in
+                    guard newSize != geoSize, newSize.width > 0 else { return }
+                    geoSize = newSize
+                    let g = buildOrganismGeometry(
+                        size: newSize, identity: identity,
+                        signals: signals, score: score, isRestDay: isRestDay, report: report
+                    )
+                    displayLimbs  = g.limbs
+                    fromLimbs     = g.limbs
+                    tweenProgress = 1.0
+                    trunkPoints   = (g.trunkStart, g.trunkEnd)
+                }
+            }
+            .scaleEffect(breathScale, anchor: .bottom)
+
+            // Score woven into the trunk base — small, not dominant
+            scoreLabel
+
+            // Identity name — top centre
+            identityHeader
+
+            // Edge controls — floating, minimal
+            edgeControls
+        }
+        .sheet(item: $selectedDomain) { domain in
+            DomainDetailSheet(domain: domain)
+                .environment(healthProvider)
+                .onDisappear {
+                    Task { await normalizer.refresh(domains: identity.domains) }
+                }
+        }
+        .sheet(item: $selectedUrgentDomain) { domain in
+            QuickLogSheet(domain: domain)
+                .environment(healthProvider)
+                .onDisappear {
+                    // Habit logged → refresh signals → limb may leave urgency zone →
+                    // growth tween plays showing the recovery.
+                    Task { await normalizer.refresh(domains: identity.domains) }
+                }
+        }
+        .sheet(isPresented: $showAnalytics) {
+            AnalyticsView(identity: identity, report: report, nudges: nudges)
+        }
+        .sheet(isPresented: $showIdentity) {
+            IdentityTabView(identity: identity)
+        }
+        .sheet(isPresented: $showGraph) {
+            IdentityGraphView(
+                identity: identity,
+                report: report,
+                signals: signals,
+                nudges: nudges
+            )
+        }
+        .onAppear {
+            startBreathing()
+            startUrgencyPulse()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task {
+                    await healthProvider.refresh()
+                    SensorBridge.sync(domains: identity.domains, health: healthProvider, context: context)
+                    await normalizer.refresh(domains: identity.domains)
+                    WatchSender.shared.send(identity: identity, score: todayScore)
+                }
+            }
+        }
+        .onChange(of: todayScore.total) { _, _ in
+            WatchSender.shared.send(identity: identity, score: todayScore)
+        }
+        // Signals updated after habit sheet dismisses → grow/shrink limbs with spring tween
+        .onChange(of: signalFingerprint) { _, _ in
+            rebuildWithTween()
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    // MARK: - Breathing
+
+    private func startBreathing() {
+        guard !reduceMotion else { return }
+        withAnimation(
+            .easeInOut(duration: 3.2)
+            .repeatForever(autoreverses: true)
+        ) {
+            breathScale = 1.028
+        }
+    }
+
+    /// Flips urgencyBeat once; the ring views carry their own .animation(repeatForever)
+    /// so they oscillate independently. Period = 1.8 s, distinct from 3.2 s breathing.
+    /// reduceMotion: urgencyBeat is never set; static ring is drawn at constant opacity.
+    private func startUrgencyPulse() {
+        guard !reduceMotion else { return }
+        urgencyBeat = true
+    }
+
+    // MARK: - Growth tween (Pass 3)
+
+    /// Recomputes limb geometry from current signals and, if not the first render,
+    /// animates the Canvas from the previous shape to the new one.
+    /// Called whenever signals change (e.g., after a habit is checked and the sheet dismisses).
+    private func rebuildWithTween() {
+        guard geoSize.width > 0 else { return }
+        let g = buildOrganismGeometry(
+            size: geoSize, identity: identity,
+            signals: signals, score: score, isRestDay: isRestDay, report: report
+        )
+        trunkPoints = (g.trunkStart, g.trunkEnd)
+
+        guard !reduceMotion, !displayLimbs.isEmpty else {
+            // No animation: first render or accessibility preference
+            displayLimbs  = g.limbs
+            fromLimbs     = g.limbs
+            tweenProgress = 1.0
+            return
+        }
+
+        // Capture current display as the "from" snapshot, then animate to the new shape.
+        fromLimbs    = displayLimbs
+        displayLimbs = g.limbs
+        tweenProgress = 0
+
+        // Defer so SwiftUI commits tweenProgress=0 before the spring runs.
+        Task { @MainActor in
+            withAnimation(.spring(duration: 0.65, bounce: 0.15)) {
+                tweenProgress = 1.0
+            }
+        }
+    }
+
+    // MARK: - Core glow
+
+    private var coreGlow: some View {
+        GeometryReader { geo in
+            let cx = geo.size.width / 2
+            let cy = geo.size.height * 0.46  // matches trunkTip — the actual core position
+            let intensity = score.total / 100
+            RadialGradient(
+                colors: [
+                    Color(hex: "7B61FF")!.opacity(0.10 + intensity * 0.16),
+                    .clear
+                ],
+                center: .center, startRadius: 14, endRadius: 220
+            )
+            .frame(width: 440, height: 440)
+            .position(x: cx, y: cy)
+            .animation(.easeInOut(duration: 1.0), value: score.total)
+        }
+        .allowsHitTesting(false)
+    }
+
+    // MARK: - Score label (woven in near trunk root)
+
+    private var scoreLabel: some View {
+        // Small score lives inside the core circle — not a hero number, just a reference
+        GeometryReader { geo in
+            VStack(spacing: 1) {
+                Text("\(Int(score.total))")
+                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.70))
+                    .contentTransition(.numericText())
+                if isRestDay {
+                    Text("rest")
+                        .font(.system(size: 8, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.30))
+                }
+            }
+            .position(x: geo.size.width / 2, y: geo.size.height * 0.46)
+        }
+        .allowsHitTesting(false)
+    }
+
+    // MARK: - Identity header
+
+    private var identityHeader: some View {
+        VStack {
+            Text(identity.name)
+                .font(.caption.uppercaseSmallCaps())
+                .foregroundStyle(.white.opacity(0.28))
+                .padding(.top, 58)
+            Spacer()
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: - Edge controls
+
+    private var edgeControls: some View {
+        VStack {
+            Spacer()
+            HStack {
+                // Identity editing — bottom left
+                controlButton(icon: "person.fill", label: "Identity") {
+                    showIdentity = true
+                }
+
+                Spacer()
+
+                // Graph — bottom centre
+                controlButton(icon: "point.3.connected.trianglepath.dotted", label: "Graph") {
+                    showGraph = true
+                }
+
+                Spacer()
+
+                // Analytics — bottom right
+                controlButton(icon: "chart.xyaxis.line", label: "Analytics") {
+                    showAnalytics = true
+                }
+            }
+            .padding(.horizontal, 36)
+            .padding(.bottom, 44)
+        }
+    }
+
+    private func controlButton(icon: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                Image(systemName: icon)
+                    .font(.system(size: 18))
+                    .foregroundStyle(.white.opacity(0.45))
+                Text(label)
+                    .font(.system(size: 9, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.25))
+            }
+            .frame(width: 52, height: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Organism Canvas
+
+/// Pure Canvas renderer — reads pre-computed LimbGeometry, draws nothing interactive.
+/// Conforms to Animatable so SwiftUI interpolates tweenProgress frame-by-frame,
+/// causing the Canvas to redraw with lerped geometry on every animation tick.
+/// Breathing is handled externally via .scaleEffect on the parent.
+private struct OrganismCanvas: View, Animatable {
+    let fromLimbs:  [LimbGeometry]
+    let toLimbs:    [LimbGeometry]
+    var tweenProgress: Double        // mutated by SwiftUI's Animatable machinery
+    let trunkStart: CGPoint
+    let trunkEnd:   CGPoint
+    let totalScore: Double
+    let isRestDay:  Bool
+
+    // Animatable conformance: SwiftUI interpolates this Double between frames,
+    // which makes body re-execute with intermediate values → Canvas redraws.
+    var animatableData: Double {
+        get { tweenProgress }
+        set { tweenProgress = newValue }
+    }
+
+    /// Limbs interpolated between the previous snapshot and the new geometry.
+    private var activeLimbs: [LimbGeometry] {
+        guard tweenProgress < 0.999, !fromLimbs.isEmpty else { return toLimbs }
+        return toLimbs.map { to in
+            guard let from = fromLimbs.first(where: { $0.id == to.id }) else { return to }
+            return from.lerped(to: to, t: tweenProgress)
+        }
+    }
+
+    var body: some View {
+        Canvas { ctx, _ in
+            drawTrunk(ctx)
+            drawCore(ctx)
+            for limb in activeLimbs { drawLimb(ctx, limb) }
+        }
+    }
+
+    // MARK: Trunk
+
+    private func drawTrunk(_ ctx: GraphicsContext) {
+        let c1 = CGPoint(x: trunkStart.x + 4, y: trunkStart.y - 40)
+        let c2 = CGPoint(x: trunkEnd.x, y: (trunkStart.y + trunkEnd.y) / 2)
+
+        var fullPath = Path()
+        fullPath.move(to: trunkStart)
+        fullPath.addCurve(to: trunkEnd, control1: c1, control2: c2)
+
+        let baseOpacity = isRestDay ? 0.20 : 0.28
+        let coreOpacity = isRestDay ? 0.38 : (0.50 + totalScore / 100 * 0.22)
+
+        // Pass 1 — wide dark silhouette; fades into background so only the
+        // bottom half reads as thicker, creating the taper without geometry tricks.
+        ctx.stroke(fullPath,
+                   with: .color(.white.opacity(0.06)),
+                   style: StrokeStyle(lineWidth: 26, lineCap: .round))
+
+        // Pass 2 — main gradient stroke (narrower than silhouette → visible taper at base)
+        ctx.stroke(fullPath,
+                   with: .linearGradient(
+                       Gradient(colors: [
+                           Color.white.opacity(baseOpacity),
+                           Color(hex: "7B61FF")!.opacity(coreOpacity)
+                       ]),
+                       startPoint: trunkStart,
+                       endPoint: trunkEnd
+                   ),
+                   style: StrokeStyle(lineWidth: 11, lineCap: .round))
+
+        // Pass 3 — narrow bright glow on the upper third only (thinnest = taper complete)
+        let upperStart = bezierPoint(t: 0.62, p0: trunkStart, p1: c1, p2: c2, p3: trunkEnd)
+        var upperPath = Path()
+        upperPath.move(to: upperStart)
+        upperPath.addLine(to: trunkEnd)
+        ctx.stroke(upperPath,
+                   with: .color(Color(hex: "7B61FF")!.opacity(coreOpacity * 0.38)),
+                   style: StrokeStyle(lineWidth: 4.5, lineCap: .round))
+    }
+
+    // MARK: Core
+
+    private func drawCore(_ ctx: GraphicsContext) {
+        // Outer halo — soft purple disc at the hub where trunk meets limbs
+        let outerR: CGFloat = 22
+        let outerRect = CGRect(x: trunkEnd.x - outerR, y: trunkEnd.y - outerR,
+                               width: outerR * 2, height: outerR * 2)
+        ctx.fill(Path(ellipseIn: outerRect),
+                 with: .color(Color(hex: "7B61FF")!.opacity(0.14)))
+
+        // Inner bright nucleus
+        let innerR: CGFloat = 12
+        let innerRect = CGRect(x: trunkEnd.x - innerR, y: trunkEnd.y - innerR,
+                               width: innerR * 2, height: innerR * 2)
+        ctx.fill(Path(ellipseIn: innerRect),
+                 with: .color(Color(hex: "7B61FF")!.opacity(0.26)))
+    }
+
+    // MARK: Limb
+
+    private func drawLimb(_ ctx: GraphicsContext, _ limb: LimbGeometry) {
+        let opacity = limbOpacity(limb)
+        // Withered limbs render grey — colour is a reward for consistency
+        let col: Color = limb.isWithered ? .gray : limb.color
+
+        // ── Thriving glow: soft halo behind high-vitality limbs ───────────────
+        if limb.vitality >= 0.75 && !limb.isDormant {
+            var glowPath = Path()
+            glowPath.move(to: limb.start)
+            glowPath.addCurve(to: limb.end, control1: limb.ctrl1, control2: limb.ctrl2)
+            ctx.stroke(glowPath,
+                       with: .color(col.opacity(0.12 + (limb.vitality - 0.75) * 0.28)),
+                       style: StrokeStyle(lineWidth: limb.thickness + 12, lineCap: .round))
+        }
+
+        // ── Main limb arc ─────────────────────────────────────────────────────
+        var limbPath = Path()
+        limbPath.move(to: limb.start)
+        limbPath.addCurve(to: limb.end, control1: limb.ctrl1, control2: limb.ctrl2)
+
+        // Withered limbs are DASHED — makes neglect unmissable regardless of thickness
+        let strokeStyle: StrokeStyle = limb.isWithered
+            ? StrokeStyle(lineWidth: limb.thickness, lineCap: .round, dash: [5, 9])
+            : StrokeStyle(lineWidth: limb.thickness, lineCap: .round)
+        ctx.stroke(limbPath, with: .color(col.opacity(opacity)), style: strokeStyle)
+
+        // ── Tip bud ───────────────────────────────────────────────────────────
+        if limb.isWithered {
+            // Dead nub: small dark disc — visibly inert
+            let nubR: CGFloat = 3.5
+            let nubRect = CGRect(x: limb.end.x - nubR, y: limb.end.y - nubR,
+                                 width: nubR * 2, height: nubR * 2)
+            ctx.fill(Path(ellipseIn: nubRect), with: .color(.gray.opacity(0.25)))
+        } else {
+            // Glowing bud: filled circle + lighter inner dot
+            let tipR: CGFloat = 4.5 + limb.thickness * 0.35
+            let tipRect = CGRect(x: limb.end.x - tipR, y: limb.end.y - tipR,
+                                 width: tipR * 2, height: tipR * 2)
+            ctx.fill(Path(ellipseIn: tipRect), with: .color(col.opacity(opacity)))
+            let dotR = tipR * 0.44
+            let dotRect = CGRect(x: limb.end.x - dotR, y: limb.end.y - dotR,
+                                 width: dotR * 2, height: dotR * 2)
+            ctx.fill(Path(ellipseIn: dotRect), with: .color(.white.opacity(opacity * 0.62)))
+        }
+
+        // ── Ghost projection (Upgrade A) ─────────────────────────────────────
+        // Drawn after bud so it reads as an extension beyond the present state.
+        if let g = limb.ghost {
+            var ghostPath = Path()
+            ghostPath.move(to: g.start)
+            ghostPath.addCurve(to: g.end, control1: g.ctrl1, control2: g.ctrl2)
+
+            // Rising ghost keeps domain colour; declining ghost fades to grey
+            let ghostCol: Color = g.isRising ? col : .gray
+            let ghostWidth = max(0.8, limb.thickness * 0.32)
+            ctx.stroke(ghostPath,
+                       with: .color(ghostCol.opacity(g.opacity)),
+                       style: StrokeStyle(lineWidth: ghostWidth, lineCap: .round,
+                                          dash: [3, 8]))
+
+            // Open ring at ghost tip (rising only) — "potential bud", not a filled bud
+            if g.isRising {
+                let rR: CGFloat = 3.2
+                let rRect = CGRect(x: g.end.x - rR, y: g.end.y - rR, width: rR * 2, height: rR * 2)
+                ctx.stroke(Path(ellipseIn: rRect),
+                           with: .color(ghostCol.opacity(g.opacity * 0.75)),
+                           style: StrokeStyle(lineWidth: 0.8))
+            }
+        }
+
+        // ── Habit branches ────────────────────────────────────────────────────
+        for branch in limb.habitBranches {
+            drawBranch(ctx, branch, limbColor: col, limbOpacity: opacity)
+        }
+    }
+
+    // MARK: Branch
+
+    private func drawBranch(
+        _ ctx: GraphicsContext,
+        _ branch: HabitBranchGeometry,
+        limbColor: Color,
+        limbOpacity: Double
+    ) {
+        // Sub-branches are intentionally subtle — they are detail, not signal.
+        // Domain limb thickness/colour/droop is the primary legibility layer.
+        let done     = branch.isComplete
+        let bOpacity: Double = done ? limbOpacity * 0.50 : limbOpacity * 0.20
+        let bWidth: CGFloat  = done ? 0.9 : 0.65
+
+        var bPath = Path()
+        bPath.move(to: branch.branchStart)
+        let midX = (branch.branchStart.x + branch.branchEnd.x) / 2
+        let midY = (branch.branchStart.y + branch.branchEnd.y) / 2 - 3
+        bPath.addQuadCurve(to: branch.branchEnd, control: CGPoint(x: midX, y: midY))
+        ctx.stroke(bPath, with: .color(limbColor.opacity(bOpacity)),
+                   style: StrokeStyle(lineWidth: bWidth, lineCap: .round))
+
+        // Smaller buds — just dots, no rings (rings added visual noise)
+        let budR: CGFloat = done ? 2.8 : 1.8
+        let budRect = CGRect(x: branch.branchEnd.x - budR, y: branch.branchEnd.y - budR,
+                             width: budR * 2, height: budR * 2)
+        ctx.fill(Path(ellipseIn: budRect), with: .color(limbColor.opacity(bOpacity)))
+    }
+
+    // MARK: Opacity helpers
+
+    /// Maps vitality → opacity. Three distinct zones make neglected vs thriving
+    /// INSTANTLY legible — legibility beats beauty when they conflict.
+    ///   Thriving  (≥ 0.70) → 0.82 – 1.0   bright, full colour
+    ///   Fading    (0.30–0.70) → 0.40 – 0.82  visibly dim
+    ///   Withered  (< 0.30)    → 0.40 – 0.44  flat floor — grey+dashed already signals neglect;
+    ///                                          making withered invisible defeats the purpose.
+    ///   Dormant   (rest day)  → 0.42          calm, even, not alarming
+    private func limbOpacity(_ limb: LimbGeometry) -> Double {
+        if limb.isDormant { return 0.42 }
+        let v = limb.vitality
+        if v >= 0.70 { return 0.82 + (v - 0.70) / 0.30 * 0.18 }
+        if v >= 0.30 { return 0.40 + (v - 0.30) / 0.40 * 0.42 }
+        return 0.40 + v / 0.30 * 0.04   // 0.40 at v=0 → 0.44 at v=0.30
+    }
+}
