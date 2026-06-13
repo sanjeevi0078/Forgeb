@@ -131,6 +131,9 @@ struct OrganismHomeView: View, IdentityFormRenderer {
             // Identity name — top centre
             identityHeader
 
+            // Top nudge — highest-leverage action for today
+            nudgePill
+
             // Edge controls — floating, minimal
             edgeControls
         }
@@ -295,6 +298,35 @@ struct OrganismHomeView: View, IdentityFormRenderer {
             Spacer()
         }
         .frame(maxWidth: .infinity)
+    }
+
+    // MARK: - Nudge pill (single highest-leverage action, surfaced directly)
+
+    private var nudgePill: some View {
+        VStack {
+            Spacer()
+            if let nudge = nudges.first, !isRestDay {
+                HStack(spacing: 8) {
+                    Image(systemName: nudge.kind.systemImage)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(nudge.kind.color)
+                    Text(nudge.headline)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.80))
+                        .lineLimit(1)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(.black.opacity(0.55))
+                .background(.ultraThinMaterial)
+                .clipShape(Capsule())
+                .shadow(color: nudge.kind.color.opacity(0.28), radius: 8, x: 0, y: 2)
+                .padding(.bottom, 100)
+                .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
+        }
+        .animation(.easeInOut(duration: 0.4), value: nudges.first?.headline)
+        .allowsHitTesting(false)
     }
 
     // MARK: - Edge controls
