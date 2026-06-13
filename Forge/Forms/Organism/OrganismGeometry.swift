@@ -15,17 +15,13 @@ struct LimbGeometry: Identifiable {
 
     // Visual encoding — derived from DomainSignals
     let thickness: CGFloat   // 1.5–16 pt = contribution to identity score × vitality
-    let vitality: Double     // 0–1       = 7-day consistency (1=thriving, 0=withered)
-    let isDormant: Bool      // rest day  = dormant (calm, recoverable), not withered
+    let vitality: Double     // 0–1       = 7-day consistency (1=thriving, 0=dormant)
+    let isDormant: Bool      // rest day  = dormant (calm, recoverable, intentional)
     let contribution: Double // 0–100
 
-    // Withered: low consistency on a NON-rest day → dashed grey drooping limb
-    var isWithered: Bool { !isDormant && vitality < 0.30 }
-
-    // Urgent: in the warning zone — actively approaching withered, not yet there.
-    // Pulses red to signal "act today."  Computed from stored vitality so the
-    // hit-area logic and the pulse overlay can both read it without extra cost.
-    var isUrgent: Bool { !isDormant && !isWithered && vitality < 0.65 }
+    // Urgent: warning zone — approaching dormancy, not yet there.
+    // Shows a warm amber ring; user can still act to wake the limb.
+    var isUrgent: Bool { !isDormant && vitality >= 0.30 && vitality < 0.65 }
 
     // Hit area: centre of the limb arc (approx t=0.5 on bezier)
     var hitCentre: CGPoint {
@@ -150,22 +146,25 @@ func buildOrganismGeometry(
         let cons     = domainConsistency(domain: domain, signals: signals)
         let vitality = isRestDay ? 0.55 : cons
 
-        let dx = CGFloat(sin(angleRad)) * CGFloat(limbLen)
-        let dy = CGFloat(-cos(angleRad)) * CGFloat(limbLen)
-        let endPt = CGPoint(x: attachPt.x + dx, y: attachPt.y + dy)
+        // Dormancy fraction: 0 when thriving → 1 when fully neglected (cons=0)
+        let dormancyFrac = CGFloat(!isRestDay && cons < 0.30 ? 1.0 - cons / 0.30 : 0.0)
 
-        // ── Droop (withered) — same physics as before ──────────────────────
-        let droopFrac: CGFloat = (!isRestDay && cons < 0.35)
-            ? CGFloat((0.35 - cons) / 0.35) : 0
-        let droop      = droopFrac * 90
-        let droopedEnd = CGPoint(x: endPt.x, y: endPt.y + droop)
+        // Dormant limbs are shorter — reads as "resting, not yet reaching"
+        let effectiveLen = limbLen * Double(1.0 - dormancyFrac * 0.18)
+        let dx = CGFloat(sin(angleRad)) * CGFloat(effectiveLen)
+        let dy = CGFloat(-cos(angleRad)) * CGFloat(effectiveLen)
+        let tipPt = CGPoint(x: attachPt.x + dx, y: attachPt.y + dy)
 
         let liftFrac: Double = isRestDay ? 0.20 : max(0.06, 0.06 + cons * 0.16)
         let ctrl1 = CGPoint(x: attachPt.x + dx * 0.18,
-                            y: attachPt.y - CGFloat(limbLen) * liftFrac)
-        let ctrl2CurlY = CGFloat(limbLen) * 0.12 - droop * 0.60
-        let ctrl2 = CGPoint(x: droopedEnd.x - dx * 0.14,
-                            y: droopedEnd.y + ctrl2CurlY)
+                            y: attachPt.y - CGFloat(effectiveLen) * liftFrac)
+
+        // ctrl2 dormant curl: as vitality falls, the end tangent curves inward
+        // (toward trunk), making the limb look like a sleeping branch
+        let ctrl2 = CGPoint(
+            x: tipPt.x - dx * (0.14 + 0.28 * dormancyFrac),
+            y: tipPt.y + CGFloat(effectiveLen) * (0.12 - 0.22 * dormancyFrac)
+        )
 
         // ── Thickness / vitality encoding (unchanged) ──────────────────────
         let domScore    = score.domainScores.first { $0.name == domain.name }?.score ?? 0
@@ -184,8 +183,8 @@ func buildOrganismGeometry(
             let t = habits.count > 1
                 ? 0.28 + (Double(j) / Double(habits.count - 1)) * 0.52
                 : 0.50
-            let bPt     = bezierPoint(t: t, p0: attachPt, p1: ctrl1, p2: ctrl2, p3: droopedEnd)
-            let tangent = bezierTangent(t: t, p0: attachPt, p1: ctrl1, p2: ctrl2, p3: droopedEnd)
+            let bPt     = bezierPoint(t: t, p0: attachPt, p1: ctrl1, p2: ctrl2, p3: tipPt)
+            let tangent = bezierTangent(t: t, p0: attachPt, p1: ctrl1, p2: ctrl2, p3: tipPt)
             let perpLen: CGFloat = 18
             let perpX   = -tangent.y * perpLen
             let perpY   =  tangent.x * perpLen
@@ -210,17 +209,17 @@ func buildOrganismGeometry(
             let isRising  = trend.direction == .up
 
             // Tangent at limb tip — ghost is a smooth continuation in that direction
-            let tang = bezierTangent(t: 1.0, p0: attachPt, p1: ctrl1, p2: ctrl2, p3: droopedEnd)
+            let tang = bezierTangent(t: 1.0, p0: attachPt, p1: ctrl1, p2: ctrl2, p3: tipPt)
 
             // Rising: slight upward pull on ghost end; declining: extra droop
             let vertBias: CGFloat = isRising
                 ? -ghostLen * 0.22 * CGFloat(strength)
                 :  ghostLen * 0.38 * CGFloat(strength)
 
-            let gEnd   = CGPoint(x: droopedEnd.x + tang.x * ghostLen,
-                                 y: droopedEnd.y + tang.y * ghostLen + vertBias)
-            let gCtrl1 = CGPoint(x: droopedEnd.x + tang.x * ghostLen * 0.32,
-                                 y: droopedEnd.y + tang.y * ghostLen * 0.32)
+            let gEnd   = CGPoint(x: tipPt.x + tang.x * ghostLen,
+                                 y: tipPt.y + tang.y * ghostLen + vertBias)
+            let gCtrl1 = CGPoint(x: tipPt.x + tang.x * ghostLen * 0.32,
+                                 y: tipPt.y + tang.y * ghostLen * 0.32)
             let gCtrl2 = CGPoint(x: gEnd.x - tang.x * ghostLen * 0.22,
                                  y: gEnd.y - tang.y * ghostLen * 0.22 + vertBias * 0.4)
 
@@ -228,7 +227,7 @@ func buildOrganismGeometry(
                 ? 0.18 + strength * 0.24   // 0.18 → 0.42 (brighter for stronger upward trend)
                 : 0.10 + strength * 0.10   // 0.10 → 0.20 (dimmer, more ghostly for decline)
 
-            ghost = GhostGeometry(start: droopedEnd, end: gEnd,
+            ghost = GhostGeometry(start: tipPt, end: gEnd,
                                   ctrl1: gCtrl1, ctrl2: gCtrl2,
                                   opacity: gOpacity, isRising: isRising)
         }
@@ -237,7 +236,7 @@ func buildOrganismGeometry(
             domain: domain,
             color: col,
             start: attachPt,
-            end: droopedEnd,
+            end: tipPt,
             ctrl1: ctrl1,
             ctrl2: ctrl2,
             thickness: max(2, thickness),

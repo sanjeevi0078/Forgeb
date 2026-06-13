@@ -89,7 +89,7 @@ struct OrganismHomeView: View, IdentityFormRenderer {
                     ForEach(displayLimbs.filter { $0.isUrgent }) { limb in
                         let ringD = limb.thickness + 24
                         Circle()
-                            .stroke(Color(hex: "FF3B30")!, lineWidth: 2.5)
+                            .stroke(Color(hex: "FF9F0A")!, lineWidth: 2.0)
                             .frame(width: ringD, height: ringD)
                             .opacity(reduceMotion ? 0.65 : (urgencyBeat ? 0.72 : 0.28))
                             .scaleEffect(reduceMotion ? 1.0 : (urgencyBeat ? 1.30 : 0.78))
@@ -598,8 +598,7 @@ private struct OrganismCanvas: View, Animatable {
 
     private func drawLimb(_ ctx: GraphicsContext, _ limb: LimbGeometry) {
         let opacity = limbOpacity(limb)
-        // Withered limbs render grey — colour is a reward for consistency
-        let col: Color = limb.isWithered ? .gray : limb.color
+        let col = limb.color   // always domain colour — companion never punishes with grey
 
         // ── Thriving glow: soft halo behind high-vitality limbs ───────────────
         if limb.vitality >= 0.75 && !limb.isDormant {
@@ -616,25 +615,19 @@ private struct OrganismCanvas: View, Animatable {
         limbPath.move(to: limb.start)
         limbPath.addCurve(to: limb.end, control1: limb.ctrl1, control2: limb.ctrl2)
 
-        // Withered limbs are DASHED — makes neglect unmissable regardless of thickness
-        let strokeStyle: StrokeStyle = limb.isWithered
-            ? StrokeStyle(lineWidth: limb.thickness, lineCap: .round, dash: [5, 9])
-            : StrokeStyle(lineWidth: limb.thickness, lineCap: .round)
-        ctx.stroke(limbPath, with: .color(col.opacity(opacity)), style: strokeStyle)
+        ctx.stroke(limbPath, with: .color(col.opacity(opacity)),
+                   style: StrokeStyle(lineWidth: limb.thickness, lineCap: .round))
 
-        // ── Tip bud ───────────────────────────────────────────────────────────
-        if limb.isWithered {
-            // Dead nub: small dark disc — visibly inert
-            let nubR: CGFloat = 3.5
-            let nubRect = CGRect(x: limb.end.x - nubR, y: limb.end.y - nubR,
-                                 width: nubR * 2, height: nubR * 2)
-            ctx.fill(Path(ellipseIn: nubRect), with: .color(.gray.opacity(0.25)))
-        } else {
-            // Glowing bud: filled circle + lighter inner dot
-            let tipR: CGFloat = 4.5 + limb.thickness * 0.35
-            let tipRect = CGRect(x: limb.end.x - tipR, y: limb.end.y - tipR,
-                                 width: tipR * 2, height: tipR * 2)
-            ctx.fill(Path(ellipseIn: tipRect), with: .color(col.opacity(opacity)))
+        // ── Tip bud — always domain-coloured, never a dead nub ───────────────
+        // Neglect (vitality < 0.30, not a rest day): small closed bud — quiet, not punishing
+        let isDormantLow = !limb.isDormant && limb.vitality < 0.30
+        let tipR: CGFloat = isDormantLow
+            ? 2.8 + limb.thickness * 0.16   // small closed bud: resting
+            : 4.5 + limb.thickness * 0.35   // full bud: thriving or urgent
+        let tipRect = CGRect(x: limb.end.x - tipR, y: limb.end.y - tipR,
+                             width: tipR * 2, height: tipR * 2)
+        ctx.fill(Path(ellipseIn: tipRect), with: .color(col.opacity(opacity)))
+        if !isDormantLow {
             let dotR = tipR * 0.44
             let dotRect = CGRect(x: limb.end.x - dotR, y: limb.end.y - dotR,
                                  width: dotR * 2, height: dotR * 2)
@@ -703,18 +696,16 @@ private struct OrganismCanvas: View, Animatable {
 
     // MARK: Opacity helpers
 
-    /// Maps vitality → opacity. Three distinct zones make neglected vs thriving
-    /// INSTANTLY legible — legibility beats beauty when they conflict.
-    ///   Thriving  (≥ 0.70) → 0.82 – 1.0   bright, full colour
-    ///   Fading    (0.30–0.70) → 0.40 – 0.82  visibly dim
-    ///   Withered  (< 0.30)    → 0.40 – 0.44  flat floor — grey+dashed already signals neglect;
-    ///                                          making withered invisible defeats the purpose.
-    ///   Dormant   (rest day)  → 0.42          calm, even, not alarming
+    /// Companion opacity — never punishing:
+    ///   Thriving  (≥ 0.70) → 0.82–1.0    bright, full colour
+    ///   Fading    (0.30–0.70) → 0.38–0.82  gently dimming
+    ///   Resting   (< 0.30)    → 0.16–0.38  dim and curled — quiet, not dead
+    ///   Rest-day  (isDormant) → 0.42        calm, even
     private func limbOpacity(_ limb: LimbGeometry) -> Double {
         if limb.isDormant { return 0.42 }
         let v = limb.vitality
         if v >= 0.70 { return 0.82 + (v - 0.70) / 0.30 * 0.18 }
-        if v >= 0.30 { return 0.40 + (v - 0.30) / 0.40 * 0.42 }
-        return 0.40 + v / 0.30 * 0.04   // 0.40 at v=0 → 0.44 at v=0.30
+        if v >= 0.30 { return 0.38 + (v - 0.30) / 0.40 * 0.44 }
+        return 0.16 + v / 0.30 * 0.22   // 0.16 at v=0 → 0.38 at v=0.30
     }
 }

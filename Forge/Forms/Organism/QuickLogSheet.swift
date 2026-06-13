@@ -99,11 +99,11 @@ struct QuickLogSheet: View {
                 .font(.title3.bold())
                 .foregroundStyle(.white)
             Spacer()
-            Text("AT RISK")
-                .font(.system(size: 9, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
+            Text("Needs Care")
+                .font(.system(size: 9, weight: .semibold, design: .rounded))
+                .foregroundStyle(.white.opacity(0.85))
                 .padding(.horizontal, 8).padding(.vertical, 3)
-                .background(Color(hex: "FF3B30")!.opacity(0.80))
+                .background(Color(hex: "FF9F0A")!.opacity(0.65))
                 .clipShape(Capsule())
         }
     }
