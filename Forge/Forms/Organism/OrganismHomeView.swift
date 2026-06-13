@@ -27,6 +27,11 @@ struct OrganismHomeView: View, IdentityFormRenderer {
     @State private var showGraph      = false
     @State private var showSettings   = false
 
+    // M4: rest-day toggle + celebration
+    @State private var showRestDaySheet    = false
+    @State private var showCelebration     = false
+    @State private var celebrationScale: CGFloat = 0
+
     // Pass 3 — growth tween
     @State private var geoSize: CGSize = .zero
     @State private var displayLimbs: [LimbGeometry] = []
@@ -136,6 +141,9 @@ struct OrganismHomeView: View, IdentityFormRenderer {
 
             // Edge controls — floating, minimal
             edgeControls
+
+            // Identity Forged celebration overlay
+            if showCelebration { celebrationOverlay }
         }
         .sheet(item: $selectedDomain) { domain in
             DomainDetailSheet(domain: domain)
@@ -181,8 +189,14 @@ struct OrganismHomeView: View, IdentityFormRenderer {
                 }
             }
         }
-        .onChange(of: todayScore.total) { _, _ in
+        .onChange(of: todayScore.total) { old, new in
             WatchSender.shared.send(identity: identity, score: todayScore)
+            if new >= 100 && old < 100 { triggerCelebration() }
+        }
+        .sheet(isPresented: $showRestDaySheet) {
+            RestDaySheet(identity: identity) {
+                Task { await normalizer.refresh(domains: identity.domains) }
+            }
         }
         // Signals updated after habit sheet dismisses → grow/shrink limbs with spring tween
         .onChange(of: signalFingerprint) { _, _ in
@@ -335,44 +349,109 @@ struct OrganismHomeView: View, IdentityFormRenderer {
         VStack {
             Spacer()
             HStack {
-                // Identity editing — bottom left
                 controlButton(icon: "person.fill", label: "Identity") {
                     showIdentity = true
                 }
 
                 Spacer()
 
-                // Graph — bottom centre
                 controlButton(icon: "point.3.connected.trianglepath.dotted", label: "Graph") {
                     showGraph = true
                 }
 
                 Spacer()
 
-                // Analytics — bottom right
+                // Rest-day moon — central emotional control
+                controlButton(
+                    icon: isRestDay ? "moon.stars.fill" : "moon",
+                    label: isRestDay ? "Resting" : "Rest Day",
+                    tint: isRestDay ? Color(hex: "64D2FF")! : nil
+                ) {
+                    showRestDaySheet = true
+                }
+
+                Spacer()
+
                 controlButton(icon: "chart.xyaxis.line", label: "Analytics") {
                     showAnalytics = true
                 }
             }
-            .padding(.horizontal, 36)
+            .padding(.horizontal, 28)
             .padding(.bottom, 44)
         }
     }
 
-    private func controlButton(icon: String, label: String, action: @escaping () -> Void) -> some View {
+    private func controlButton(icon: String, label: String, tint: Color? = nil, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 4) {
                 Image(systemName: icon)
                     .font(.system(size: 18))
-                    .foregroundStyle(.white.opacity(0.45))
+                    .foregroundStyle(tint ?? .white.opacity(0.45))
                 Text(label)
                     .font(.system(size: 9, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.25))
+                    .foregroundStyle(tint?.opacity(0.7) ?? .white.opacity(0.25))
             }
             .frame(width: 52, height: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+
+    // MARK: - Celebration
+
+    private var celebrationOverlay: some View {
+        ZStack {
+            Color.black.opacity(0.6).ignoresSafeArea()
+                .onTapGesture { dismissCelebration() }
+            VStack(spacing: 20) {
+                ZStack {
+                    ForEach(0..<8, id: \.self) { i in
+                        Circle()
+                            .fill(sparkColor(i))
+                            .frame(width: 12, height: 12)
+                            .offset(sparkOffset(i, scale: celebrationScale * 110))
+                            .opacity(showCelebration ? 0 : 1)
+                    }
+                    Text("🔥")
+                        .font(.system(size: 72))
+                        .scaleEffect(celebrationScale)
+                }
+                .frame(height: 200)
+                VStack(spacing: 8) {
+                    Text("Identity Forged")
+                        .font(.title.bold()).foregroundStyle(.white)
+                    Text("100 / 100 — you became who you wanted to be today.")
+                        .font(.subheadline).foregroundStyle(.white.opacity(0.6))
+                        .multilineTextAlignment(.center)
+                }
+                .opacity(celebrationScale > 0.8 ? 1 : 0)
+                .animation(.easeIn(duration: 0.3).delay(0.4), value: celebrationScale)
+
+                Button("Keep going") { dismissCelebration() }
+                    .font(.headline)
+                    .padding(.horizontal, 32).padding(.vertical, 14)
+                    .background(.white).foregroundStyle(.black).clipShape(Capsule())
+                    .opacity(celebrationScale > 0.8 ? 1 : 0)
+                    .animation(.easeIn(duration: 0.3).delay(0.6), value: celebrationScale)
+            }
+            .padding(32)
+        }
+        .transition(.opacity)
+    }
+
+    private func sparkColor(_ i: Int) -> Color {
+        [Color.yellow, .orange, .pink, .cyan, .mint, .purple, .white, .yellow][i % 8]
+    }
+    private func sparkOffset(_ i: Int, scale: CGFloat) -> CGSize {
+        let a = Double(i) / 8.0 * .pi * 2
+        return CGSize(width: cos(a) * scale, height: sin(a) * scale)
+    }
+    private func triggerCelebration() {
+        showCelebration = true
+        withAnimation(.spring(duration: 0.6, bounce: 0.4)) { celebrationScale = 1.0 }
+    }
+    private func dismissCelebration() {
+        withAnimation(.easeOut(duration: 0.25)) { showCelebration = false; celebrationScale = 0 }
     }
 }
 

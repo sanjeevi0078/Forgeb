@@ -5,7 +5,8 @@
       "Bash(echo \"exit: $?\")",
       "Bash(xcodebuild build *)",
       "Read(//tmp/**)",
-      "Read(//private/tmp/**)"
+      "Read(//private/tmp/**)",
+      "Bash(xcodebuild -scheme Forge -destination \"id=B21D968A-916E-4792-91D9-4DAF81A08A5C\" -configuration Debug build)"
     ]
   }
 }
