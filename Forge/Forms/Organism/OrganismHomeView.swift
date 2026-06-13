@@ -18,6 +18,13 @@ struct OrganismHomeView: View, IdentityFormRenderer {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(ActiveHealthProvider.self) private var healthProvider
 
+    // Stateless — swap the typealias in CoachProvider.swift to change implementation
+    private let coach = ActiveCoachProvider()
+
+    private var coachMessage: CoachMessage? {
+        coach.dailyMessage(report: report, nudges: nudges, isRestDay: isRestDay)
+    }
+
     @State private var breathScale: CGFloat = 1.0
     @State private var urgencyBeat: Bool = false      // flips to drive pulsing red rings
     @State private var selectedDomain: Domain? = nil
@@ -135,6 +142,9 @@ struct OrganismHomeView: View, IdentityFormRenderer {
 
             // Identity name — top centre
             identityHeader
+
+            // Coach daily message — specific, data-grounded insight
+            coachCard
 
             // Top nudge — highest-leverage action for today
             nudgePill
@@ -312,6 +322,37 @@ struct OrganismHomeView: View, IdentityFormRenderer {
             Spacer()
         }
         .frame(maxWidth: .infinity)
+    }
+
+    // MARK: - Coach card (data-grounded insight from TemplateCoachProvider)
+
+    private var coachCard: some View {
+        VStack {
+            if let msg = coachMessage {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(msg.headline)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.90))
+                        .lineLimit(1)
+                    Text(msg.suggestion)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.white.opacity(0.55))
+                        .lineLimit(2)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .frame(maxWidth: 280, alignment: .leading)
+                .background(.black.opacity(0.55))
+                .background(.ultraThinMaterial)
+                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .shadow(color: .black.opacity(0.3), radius: 12, x: 0, y: 4)
+                .padding(.top, 72)
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+            Spacer()
+        }
+        .animation(.easeInOut(duration: 0.4), value: coachMessage?.headline)
+        .allowsHitTesting(false)
     }
 
     // MARK: - Nudge pill (single highest-leverage action, surfaced directly)
