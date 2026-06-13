@@ -8,8 +8,10 @@ struct IdentityTabView: View {
     @Environment(\.modelContext)       private var context
     @Environment(SignalNormalizer.self) private var normalizer
 
-    @State private var showAddDomain  = false
-    @State private var showRebalance  = false
+    @State private var showAddDomain    = false
+    @State private var showRebalance    = false
+    @State private var showDemoAlert    = false
+    @State private var showClearAlert   = false
 
     private var weightSum: Int { identity.domains.reduce(0) { $0 + $1.weight } }
 
@@ -29,6 +31,9 @@ struct IdentityTabView: View {
                         }
                         .buttonStyle(.plain)
                     }
+
+                    developerSection
+                        .padding(.top, 16)
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 16)
@@ -55,6 +60,72 @@ struct IdentityTabView: View {
         .sheet(isPresented: $showRebalance) {
             RebalanceSheet(identity: identity)
         }
+        .alert("Load Demo Data?", isPresented: $showDemoAlert) {
+            Button("Load Demo", role: .destructive) { loadDemo() }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("This replaces your current identity with the AI Researcher demo, including 30 days of history. Your real data will be deleted.")
+        }
+        .alert("Clear All Data?", isPresented: $showClearAlert) {
+            Button("Clear", role: .destructive) { clearAll() }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("This deletes everything and returns to the onboarding screen.")
+        }
+    }
+
+    // MARK: - Developer section
+
+    private var developerSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                Image(systemName: "hammer.fill")
+                    .font(.caption2)
+                    .foregroundStyle(.white.opacity(0.25))
+                Text("Developer")
+                    .font(.caption.uppercaseSmallCaps())
+                    .foregroundStyle(.white.opacity(0.25))
+            }
+
+            Button { showDemoAlert = true } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "flask.fill").foregroundStyle(.orange)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Load Demo Data").font(.subheadline).foregroundStyle(.white)
+                        Text("AI Researcher + 30 days of history")
+                            .font(.caption2).foregroundStyle(.white.opacity(0.35))
+                    }
+                    Spacer()
+                }
+                .padding(14)
+                .background(.orange.opacity(0.08))
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+            }
+            .buttonStyle(.plain)
+
+            Button { showClearAlert = true } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "trash").foregroundStyle(.red.opacity(0.7))
+                    Text("Clear All Data").font(.subheadline).foregroundStyle(.red.opacity(0.7))
+                    Spacer()
+                }
+                .padding(14)
+                .background(.red.opacity(0.06))
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    // MARK: - Developer actions
+
+    private func loadDemo() {
+        DemoDataLoader.load(context: context)
+        Task { await normalizer.refresh(domains: identity.domains) }
+    }
+
+    private func clearAll() {
+        DemoDataLoader.clearAll(context: context)
     }
 
     // MARK: - Weight banner

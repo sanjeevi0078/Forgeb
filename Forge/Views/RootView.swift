@@ -20,20 +20,16 @@ struct RootView: View {
                         .transition(.opacity)
                 }
             } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color(hex: "050508") ?? .black)
-                    .onAppear { Seeder.seedIfNeeded(context: modelContext) }
+                // No identity yet — show real onboarding (never auto-seeds fake data)
+                OnboardingFlow()
+                    .transition(.opacity)
             }
         }
-        .animation(.easeInOut(duration: 0.5), value: chosenForm != nil)
+        .animation(.easeInOut(duration: 0.5), value: identities.isEmpty)
         .preferredColorScheme(.dark)
     }
 
     // MARK: - Form routing
-    //
-    // Adding a new Form = add a new case here + a new IdentityFormRenderer conformance.
-    // Nothing else changes.
 
     @ViewBuilder
     private func formHome(identity: Identity, form: IdentityForm) -> some View {
@@ -53,7 +49,6 @@ struct RootView: View {
                 nudges:   nudges
             )
         case .core, .ritual, .terrain:
-            // Stubs — Awakening blocks these, but guard just in case
             comingSoonPlaceholder(form: form)
         }
     }
