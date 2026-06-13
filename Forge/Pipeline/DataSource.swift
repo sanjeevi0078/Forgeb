@@ -17,6 +17,5 @@ protocol DataSource: AnyObject {
 
 // MARK: - Active source alias (one-line swap)
 
-/// Change this to `LiveSensorDataSource` when ready for real data.
-/// Every injection point uses this alias — nothing else needs touching.
-typealias ActiveDataSource = MockDataSource
+/// Switched to LiveSensorDataSource — real HealthKit on device, MockDataSource fallback on simulator.
+typealias ActiveDataSource = LiveSensorDataSource

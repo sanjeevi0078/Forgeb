@@ -32,4 +32,4 @@ protocol HealthDataProvider: AnyObject {
 
 // MARK: - Active provider alias
 // Change this one line to swap implementations throughout the app.
-typealias ActiveHealthProvider = MockHealthProvider
+typealias ActiveHealthProvider = LiveHealthProvider
