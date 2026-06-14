@@ -61,6 +61,12 @@ struct OrganismHomeView: View, IdentityFormRenderer {
     @State private var rippleScale: CGFloat = 0.2
     @State private var rippleOpacity: Double = 0.0
 
+    // Habit completion spark
+    @State private var sparkBudPosition: CGPoint? = nil
+    @State private var sparkBudColor: Color = .white
+    @State private var sparkBudExpansion: CGFloat = 0.0
+    @State private var sparkBudOpacity: Double = 0.0
+
     private var isRestDay: Bool {
         DayState.find(for: .now, in: context)?.isRestDay ?? false
     }
@@ -157,6 +163,19 @@ struct OrganismHomeView: View, IdentityFormRenderer {
                                 .opacity(rippleOpacity)
                                 .position(rp)
                                 .allowsHitTesting(false)
+                        }
+
+                        // Habit completion spark — bursts at the logged limb's bud
+                        if let sp = sparkBudPosition {
+                            ForEach(0..<6, id: \.self) { i in
+                                Circle()
+                                    .fill(sparkBudColor)
+                                    .frame(width: 5, height: 5)
+                                    .offset(habitSparkOffset(i, expansion: sparkBudExpansion))
+                                    .opacity(sparkBudOpacity)
+                            }
+                            .position(sp)
+                            .allowsHitTesting(false)
                         }
                     }
                     // Capture size and seed initial geometry; trigger wake on first layout
@@ -300,6 +319,23 @@ struct OrganismHomeView: View, IdentityFormRenderer {
         }
     }
 
+    // MARK: - Habit completion spark
+
+    private func triggerHabitSpark(at position: CGPoint, color: Color) {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        sparkBudPosition = position
+        sparkBudColor = color
+        sparkBudExpansion = 0.1; sparkBudOpacity = 0.90
+        withAnimation(.easeOut(duration: 0.52)) {
+            sparkBudExpansion = 1.0; sparkBudOpacity = 0.0
+        }
+    }
+
+    private func habitSparkOffset(_ i: Int, expansion: CGFloat) -> CGSize {
+        let a = Double(i) / 6.0 * .pi * 2
+        return CGSize(width: cos(a) * expansion * 32, height: sin(a) * expansion * 32)
+    }
+
     // MARK: - Wake animation
 
     private func triggerWakeAnimation() {
@@ -330,11 +366,17 @@ struct OrganismHomeView: View, IdentityFormRenderer {
         )
         trunkPoints = (g.trunkStart, g.trunkEnd)
 
+        // Find the first limb whose vitality meaningfully improved — habit was just logged
+        let improvedLimb = g.limbs.first { newL in
+            let oldV = displayLimbs.first(where: { $0.id == newL.id })?.vitality ?? -1
+            return newL.vitality > oldV + 0.01
+        }
+
         guard !reduceMotion, !displayLimbs.isEmpty else {
-            // No animation: first render or accessibility preference
             displayLimbs  = g.limbs
             fromLimbs     = g.limbs
             tweenProgress = 1.0
+            if let limb = improvedLimb { triggerHabitSpark(at: limb.end, color: limb.color) }
             return
         }
 
@@ -347,6 +389,13 @@ struct OrganismHomeView: View, IdentityFormRenderer {
         Task { @MainActor in
             withAnimation(.spring(duration: 0.65, bounce: 0.15)) {
                 tweenProgress = 1.0
+            }
+        }
+
+        // Spark fires mid-tween so it appears as the limb brightens
+        if let limb = improvedLimb {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
+                triggerHabitSpark(at: limb.end, color: limb.color)
             }
         }
     }
@@ -625,15 +674,18 @@ struct OrganismHomeView: View, IdentityFormRenderer {
 
     private var celebrationOverlay: some View {
         ZStack {
-            Color.black.opacity(0.6).ignoresSafeArea()
+            // Warm dark overlay — companion warmth, not cold void
+            Color(hex: "0A0400")!.opacity(0.90).ignoresSafeArea()
                 .onTapGesture { dismissCelebration() }
+
             VStack(spacing: 20) {
                 ZStack {
-                    ForEach(0..<8, id: \.self) { i in
+                    // 12 domain-colored sparks spread across the organism space
+                    ForEach(0..<12, id: \.self) { i in
                         Circle()
-                            .fill(sparkColor(i))
-                            .frame(width: 12, height: 12)
-                            .offset(sparkOffset(i, scale: celebrationScale * 110))
+                            .fill(celebrationSparkColor(i))
+                            .frame(width: 10, height: 10)
+                            .offset(sparkOffset(i, scale: celebrationScale * 138))
                             .opacity(showCelebration ? 0 : 1)
                     }
                     Text("🔥")
@@ -663,15 +715,19 @@ struct OrganismHomeView: View, IdentityFormRenderer {
         .transition(.opacity)
     }
 
-    private func sparkColor(_ i: Int) -> Color {
-        [Color.yellow, .orange, .pink, .cyan, .mint, .purple, .white, .yellow][i % 8]
+    private func celebrationSparkColor(_ i: Int) -> Color {
+        // Use domain colors for the first limbs, then fall back to accent palette
+        let accents: [Color] = [.yellow, .orange, .pink, .cyan, .mint, .purple]
+        if i < displayLimbs.count { return displayLimbs[i % displayLimbs.count].color }
+        return accents[i % accents.count]
     }
     private func sparkOffset(_ i: Int, scale: CGFloat) -> CGSize {
-        let a = Double(i) / 8.0 * .pi * 2
+        let a = Double(i) / 12.0 * .pi * 2
         return CGSize(width: cos(a) * scale, height: sin(a) * scale)
     }
     private func triggerCelebration() {
         showCelebration = true
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
         withAnimation(.spring(duration: 0.6, bounce: 0.4)) { celebrationScale = 1.0 }
     }
     private func dismissCelebration() {
