@@ -1,6 +1,12 @@
-# 🌿 Forge
+<p align="center">
+  <img src="Assets/BrandLogo/logo_512.png" width="180" alt="Forgeb logo" />
+</p>
 
-> *You are what you repeatedly do.*
+<h1 align="center">Forgeb · Harmonize</h1>
+
+<p align="center"><em>You are what you repeatedly do.</em></p>
+
+<br>
 
 **Forge** is an iOS habit tracker where your identity grows as a living organism — a breathing tree rendered entirely with custom Bézier curves in SwiftUI's `Canvas`. Each branch is a life domain. Each leaf is a habit you chose. Consistency makes limbs bloom and shimmer. Neglect makes them curl inward and rest — quiet, never punishing. The organism never judges. It waits.
 
