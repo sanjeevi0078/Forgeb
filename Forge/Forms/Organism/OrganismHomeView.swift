@@ -46,6 +46,13 @@ struct OrganismHomeView: View, IdentityFormRenderer {
     @State private var tweenProgress: Double = 1.0
     @State private var trunkPoints: (start: CGPoint, end: CGPoint) = (.zero, .zero)
 
+    // Wake animation
+    @State private var wakeScale: CGFloat = 0.88
+    @State private var wakeOpacity: Double = 0.0
+    @State private var bloomRadius: CGFloat = 10
+    @State private var bloomOpacity: Double = 0.0
+    @State private var hasWoken: Bool = false
+
     private var isRestDay: Bool {
         DayState.find(for: .now, in: context)?.isRestDay ?? false
     }
@@ -71,86 +78,89 @@ struct OrganismHomeView: View, IdentityFormRenderer {
             // Core glow — radiates when score is high
             coreGlow
 
-            // The organism
-            GeometryReader { _ in
-                ZStack {
-                    OrganismCanvas(
-                        fromLimbs:     fromLimbs,
-                        toLimbs:       displayLimbs,
-                        tweenProgress: tweenProgress,
-                        trunkStart:    trunkPoints.start,
-                        trunkEnd:      trunkPoints.end,
-                        totalScore:    score.total,
-                        isRestDay:     isRestDay
-                    )
-                    .scaleEffect(breathScale, anchor: .bottom)
+            // Core bloom ring — expands and fades on wake
+            coreBloomLayer
 
-                    // Urgency pulse rings — SwiftUI-animated, non-interactive
-                    ForEach(displayLimbs.filter { $0.isUrgent }) { limb in
-                        let ringD = limb.thickness + 24
-                        Circle()
-                            .stroke(Color(hex: "FF9F0A")!, lineWidth: 2.0)
-                            .frame(width: ringD, height: ringD)
-                            .opacity(reduceMotion ? 0.65 : (urgencyBeat ? 0.72 : 0.28))
-                            .scaleEffect(reduceMotion ? 1.0 : (urgencyBeat ? 1.30 : 0.78))
-                            .blur(radius: reduceMotion ? 0 : (urgencyBeat ? 6 : 1))
-                            .animation(
-                                reduceMotion ? .none :
-                                    .easeInOut(duration: 1.8).repeatForever(autoreverses: true),
-                                value: urgencyBeat
-                            )
-                            .position(limb.hitCentre)
-                            .allowsHitTesting(false)
-                    }
+            // Organism + all overlays: bloom in together on first appear
+            ZStack {
+                // The organism
+                GeometryReader { _ in
+                    ZStack {
+                        OrganismCanvas(
+                            fromLimbs:     fromLimbs,
+                            toLimbs:       displayLimbs,
+                            tweenProgress: tweenProgress,
+                            trunkStart:    trunkPoints.start,
+                            trunkEnd:      trunkPoints.end,
+                            totalScore:    score.total,
+                            isRestDay:     isRestDay
+                        )
+                        .scaleEffect(breathScale, anchor: .bottom)
 
-                    // Hit areas — urgent limbs open quick-log, others open full sheet
-                    ForEach(displayLimbs) { limb in
-                        Button {
-                            if limb.isUrgent {
-                                selectedUrgentDomain = limb.domain
-                            } else {
-                                selectedDomain = limb.domain
-                            }
-                        } label: {
+                        // Urgency pulse rings — SwiftUI-animated, non-interactive
+                        ForEach(displayLimbs.filter { $0.isUrgent }) { limb in
+                            let ringD = limb.thickness + 24
                             Circle()
-                                .fill(Color.clear)
-                                .frame(width: 70, height: 70)
-                                .contentShape(Circle())
+                                .stroke(Color(hex: "FF9F0A")!, lineWidth: 2.0)
+                                .frame(width: ringD, height: ringD)
+                                .opacity(reduceMotion ? 0.65 : (urgencyBeat ? 0.72 : 0.28))
+                                .scaleEffect(reduceMotion ? 1.0 : (urgencyBeat ? 1.30 : 0.78))
+                                .blur(radius: reduceMotion ? 0 : (urgencyBeat ? 6 : 1))
+                                .animation(
+                                    reduceMotion ? .none :
+                                        .easeInOut(duration: 1.8).repeatForever(autoreverses: true),
+                                    value: urgencyBeat
+                                )
+                                .position(limb.hitCentre)
+                                .allowsHitTesting(false)
                         }
-                        .buttonStyle(.plain)
-                        .position(limb.hitCentre)
+
+                        // Hit areas — urgent limbs open quick-log, others open full sheet
+                        ForEach(displayLimbs) { limb in
+                            Button {
+                                if limb.isUrgent {
+                                    selectedUrgentDomain = limb.domain
+                                } else {
+                                    selectedDomain = limb.domain
+                                }
+                            } label: {
+                                Circle()
+                                    .fill(Color.clear)
+                                    .frame(width: 70, height: 70)
+                                    .contentShape(Circle())
+                            }
+                            .buttonStyle(.plain)
+                            .position(limb.hitCentre)
+                        }
+                    }
+                    // Capture size and seed initial geometry; trigger wake on first layout
+                    .onGeometryChange(for: CGSize.self, of: { $0.size }) { newSize in
+                        guard newSize != geoSize, newSize.width > 0 else { return }
+                        geoSize = newSize
+                        let g = buildOrganismGeometry(
+                            size: newSize, identity: identity,
+                            signals: signals, score: score, isRestDay: isRestDay, report: report
+                        )
+                        displayLimbs  = g.limbs
+                        fromLimbs     = g.limbs
+                        tweenProgress = 1.0
+                        trunkPoints   = (g.trunkStart, g.trunkEnd)
+                        if !hasWoken {
+                            hasWoken = true
+                            DispatchQueue.main.async { triggerWakeAnimation() }
+                        }
                     }
                 }
-                // Capture size and seed initial geometry once the layout is known
-                .onGeometryChange(for: CGSize.self, of: { $0.size }) { newSize in
-                    guard newSize != geoSize, newSize.width > 0 else { return }
-                    geoSize = newSize
-                    let g = buildOrganismGeometry(
-                        size: newSize, identity: identity,
-                        signals: signals, score: score, isRestDay: isRestDay, report: report
-                    )
-                    displayLimbs  = g.limbs
-                    fromLimbs     = g.limbs
-                    tweenProgress = 1.0
-                    trunkPoints   = (g.trunkStart, g.trunkEnd)
-                }
+                .scaleEffect(breathScale, anchor: .bottom)
+
+                scoreLabel
+                identityHeader
+                coachCard
+                nudgePill
+                edgeControls
             }
-            .scaleEffect(breathScale, anchor: .bottom)
-
-            // Score woven into the trunk base — small, not dominant
-            scoreLabel
-
-            // Identity name — top centre
-            identityHeader
-
-            // Coach daily message — specific, data-grounded insight
-            coachCard
-
-            // Top nudge — highest-leverage action for today
-            nudgePill
-
-            // Edge controls — floating, minimal
-            edgeControls
+            .scaleEffect(wakeScale, anchor: .bottom)
+            .opacity(wakeOpacity)
 
             // Identity Forged celebration overlay
             if showCelebration { celebrationOverlay }
@@ -235,6 +245,23 @@ struct OrganismHomeView: View, IdentityFormRenderer {
         urgencyBeat = true
     }
 
+    // MARK: - Wake animation
+
+    private func triggerWakeAnimation() {
+        guard !reduceMotion else {
+            wakeScale = 1.0; wakeOpacity = 1.0; return
+        }
+        // Core bloom: ring expands from nucleus and fades
+        bloomRadius = 10; bloomOpacity = 0.52
+        withAnimation(.easeOut(duration: 1.15)) {
+            bloomRadius = 92; bloomOpacity = 0.0
+        }
+        // Organism: blooms up from slightly compressed, fades in
+        withAnimation(.spring(duration: 0.85, bounce: 0.10).delay(0.08)) {
+            wakeScale = 1.0; wakeOpacity = 1.0
+        }
+    }
+
     // MARK: - Growth tween (Pass 3)
 
     /// Recomputes limb geometry from current signals and, if not the first render,
@@ -290,6 +317,20 @@ struct OrganismHomeView: View, IdentityFormRenderer {
         .allowsHitTesting(false)
     }
 
+    // MARK: - Core bloom (wake animation)
+
+    private var coreBloomLayer: some View {
+        GeometryReader { geo in
+            let cx = geo.size.width / 2
+            let cy = geo.size.height * 0.46
+            Circle()
+                .stroke(Color(hex: "7B61FF")!.opacity(bloomOpacity), lineWidth: 1.8)
+                .frame(width: bloomRadius * 2, height: bloomRadius * 2)
+                .position(x: cx, y: cy)
+        }
+        .allowsHitTesting(false)
+    }
+
     // MARK: - Score label (woven in near trunk root)
 
     private var scoreLabel: some View {
@@ -311,17 +352,70 @@ struct OrganismHomeView: View, IdentityFormRenderer {
         .allowsHitTesting(false)
     }
 
-    // MARK: - Identity header
+    // MARK: - Identity header + greeting
 
     private var identityHeader: some View {
-        VStack {
+        VStack(spacing: 4) {
             Text(identity.name)
-                .font(.caption.uppercaseSmallCaps())
-                .foregroundStyle(.white.opacity(0.28))
-                .padding(.top, 58)
-            Spacer()
+                .font(.system(size: 10, weight: .medium))
+                .tracking(1.4)
+                .foregroundStyle(.white.opacity(0.22))
+            Text(dailyGreeting)
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(.white.opacity(0.52))
+                .transition(.opacity.combined(with: .move(edge: .top)))
         }
+        .padding(.top, 54)
         .frame(maxWidth: .infinity)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .allowsHitTesting(false)
+    }
+
+    // MARK: - Daily greeting
+
+    private var dailyGreeting: String {
+        if isRestDay { return pickRestGreeting() }
+        return pickAnalyticsGreeting() ?? pickTimeGreeting()
+    }
+
+    private func pickTimeGreeting() -> String {
+        let hour = Calendar.current.component(.hour, from: .now)
+        let morning   = ["Morning.", "New day.", "Let's go."]
+        let afternoon = ["Afternoon.", "Midday.", "Keep going."]
+        let evening   = ["Evening.", "Almost there.", "Finish well."]
+        let night     = ["Still at it.", "Late session.", "Deep work."]
+        switch hour {
+        case 5..<12:  return morning[greetPick(morning.count)]
+        case 12..<17: return afternoon[greetPick(afternoon.count)]
+        case 17..<22: return evening[greetPick(evening.count)]
+        default:      return night[greetPick(night.count)]
+        }
+    }
+
+    private func pickAnalyticsGreeting() -> String? {
+        if score.total >= 80 {
+            return ["Strong day.", "You're on it.", "Flowing today."][greetPick(3)]
+        }
+        if let best = report.domainTrends
+            .filter({ $0.direction == .up && $0.percentChange >= 15 })
+            .max(by: { $0.percentChange < $1.percentChange }) {
+            return "\(best.domainName) thriving."
+        }
+        if report.identityTrend.direction == .up && report.identityTrend.weekOverWeekChange >= 8 {
+            return ["Good week.", "Momentum building.", "Trending up."][greetPick(3)]
+        }
+        return nil
+    }
+
+    private func pickRestGreeting() -> String {
+        return ["Rest well.", "Recovery day.", "Intentional rest."][greetPick(3)]
+    }
+
+    private func greetPick(_ n: Int) -> Int {
+        let day = Calendar.current.ordinality(of: .day, in: .era, for: .now) ?? 1
+        var x = UInt64(bitPattern: Int64(day &* 6_364_136_223_846_793_005))
+        x ^= x >> 33; x = x &* 0xff51afd7ed558ccd; x ^= x >> 33
+        return Int(x % UInt64(n))
     }
 
     // MARK: - Coach card (data-grounded insight from TemplateCoachProvider)
@@ -346,7 +440,7 @@ struct OrganismHomeView: View, IdentityFormRenderer {
                 .background(.ultraThinMaterial)
                 .clipShape(RoundedRectangle(cornerRadius: 16))
                 .shadow(color: .black.opacity(0.3), radius: 12, x: 0, y: 4)
-                .padding(.top, 72)
+                .padding(.top, 108)
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
             Spacer()

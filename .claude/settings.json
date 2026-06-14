@@ -6,7 +6,10 @@
       "Bash(xcodebuild build *)",
       "Read(//tmp/**)",
       "Read(//private/tmp/**)",
-      "Bash(xcodebuild -scheme Forge -destination \"id=B21D968A-916E-4792-91D9-4DAF81A08A5C\" -configuration Debug build)"
+      "Bash(xcodebuild -scheme Forge -destination \"id=B21D968A-916E-4792-91D9-4DAF81A08A5C\" -configuration Debug build)",
+      "Bash(xcodebuild -project Forge.xcodeproj -scheme Forge -destination \"id=B21D968A-916E-4792-91D9-4DAF81A08A5C\" build)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)"
     ]
   }
 }
