@@ -1,173 +1,163 @@
 import Foundation
 
-/// Free, always-on coach. Uses the real computed analytics facts and varies phrasing
-/// across a set of templates so the message doesn't feel mechanical.
-/// No API, no LLM, no internet required.
+/// Free, always-on coach.
+/// Reads CoachFacts (real computed analytics) and wraps them in warm, varied natural-language
+/// templates so the message never feels mechanical.
+/// No network, no API key, no LLM required.
 @MainActor
 final class TemplateCoachProvider: CoachProvider {
 
-    func dailyMessage(report: AnalyticsReport, nudges: [Nudge], isRestDay: Bool) -> CoachMessage? {
-        if isRestDay { return restDayMessage() }
-        guard !report.isEmpty else { return nil }
+    func coachMessage(from facts: CoachFacts) async -> CoachMessage? {
+        if facts.isRestDay { return restDayMessage(facts) }
+        guard !facts.domainTrends.isEmpty else { return nil }
 
-        // Priority order for the primary message:
-        // 1. Biggest domain decline (most urgent)
-        // 2. Biggest domain improvement (reinforce momentum)
-        // 3. Book pace slip (concrete deadline risk)
-        // 4. Identity trend (week-over-week context)
-
-        if let msg = declineMessage(report: report)     { return msg }
-        if let msg = momentumMessage(report: report)    { return msg }
-        if let msg = bookPaceMessage(report: report)    { return msg }
-        if let msg = identityTrendMessage(report: report) { return msg }
+        // Priority order — pick the most actionable thing to say:
+        // 1. Worst decline ≥ 15% (most urgent)
+        // 2. Best momentum gain ≥ 10% (reinforce what's working)
+        // 3. Book pace slip ≥ 5 days (concrete deadline risk)
+        // 4. Overall identity trend ±5% (week-in-review context)
+        if let msg = declineMessage(facts)       { return msg }
+        if let msg = momentumMessage(facts)      { return msg }
+        if let msg = bookPaceMessage(facts)      { return msg }
+        if let msg = identityTrendMessage(facts) { return msg }
         return nil
     }
 
     // MARK: - Rest day
 
-    private func restDayMessage() -> CoachMessage {
-        CoachMessage(
-            headline: "Recovery is the work.",
-            observation: "Every high-performer schedules recovery — it's when the habits consolidate.",
-            suggestion: "Use today to sleep well, stay hydrated, and come back stronger tomorrow.",
-            sourceFacts: ["type": "restDay"]
-        )
+    private func restDayMessage(_ facts: CoachFacts) -> CoachMessage {
+        let variants: [(String, String, String?)] = [
+            ("Recovery is the work.",
+             "Every high-performer schedules rest — this is when habits consolidate.",
+             "Sleep well, stay hydrated, come back stronger tomorrow."),
+            ("Intentional rest.",
+             "The organism rests tonight so the limbs can grow tomorrow.",
+             "Let your body and mind recover fully."),
+            ("Rest is productive.",
+             "Consistency over time is the only thing that builds the organism. Rest is part of that.",
+             nil),
+        ]
+        let (h, b, a) = variants[pick("restDay")]
+        return CoachMessage(headline: h, body: b, suggestedAction: a)
     }
 
     // MARK: - Decline (most urgent)
 
-    private func declineMessage(report: AnalyticsReport) -> CoachMessage? {
-        guard let worst = report.domainTrends
-            .filter({ $0.direction == .down })
-            .min(by: { $0.percentChange < $1.percentChange }) else { return nil }
-        guard abs(worst.percentChange) >= 15 else { return nil }
+    private func declineMessage(_ facts: CoachFacts) -> CoachMessage? {
+        guard let domain = facts.highestLeverageDomain,
+              let trend = facts.domainTrends.first(where: { $0.name == domain }),
+              trend.direction == "down",
+              abs(trend.percentChange) >= 15
+        else { return nil }
 
-        let drop   = Int(abs(worst.percentChange))
-        let domain = worst.domainName
-        let prior  = Int(worst.priorWeekAvg)
-        let now    = Int(worst.currentWeekAvg)
+        let drop    = Int(abs(trend.percentChange))
+        let current = Int(trend.currentAvg)
+        let prior   = Int(facts.domainTrends.first(where: { $0.name == domain })
+                          .map { _ in trend.currentAvg / max(1 - trend.percentChange / 100, 0.01) } ?? trend.currentAvg)
 
         let headlines = [
-            "\(domain) needs attention today.",
-            "Your \(domain) limb is weakening.",
+            "\(domain) needs you today.",
+            "Your \(domain) limb is curling in.",
             "\(domain) is trending the wrong way.",
         ]
-        let observations = [
-            "\(domain) dropped \(drop)% this week — \(now) vs \(prior) last week.",
-            "Last week you averaged \(prior) in \(domain); this week it's \(now).",
-            "\(domain) consistency fell \(drop)% compared to last week.",
+        let bodies = [
+            "\(domain) dropped \(drop)% this week — the limb is sleeping. One session today wakes it.",
+            "Consistency in \(domain) fell \(drop)% vs last week (\(current) vs \(prior)). The curve still bends back.",
+            "\(domain) is down \(drop)% week-over-week. It's not dead — it's waiting for you.",
         ]
-        let suggestions = [
-            "One session in \(domain) today shifts the curve back up.",
+        let actions = [
             "Pick the highest-value \(domain) habit and log it today.",
+            "One \(domain) session today starts the recovery curve.",
             "Even a partial \(domain) session stops the decline.",
         ]
-
         return CoachMessage(
-            headline: headlines[pick(domain + "h")],
-            observation: observations[pick(domain + "o")],
-            suggestion: suggestions[pick(domain + "s")],
-            sourceFacts: [
-                "type":    "decline",
-                "domain":  domain,
-                "drop":    "\(drop)%",
-                "current": "\(now)",
-                "prior":   "\(prior)",
-            ]
+            headline: headlines[pick(domain + "dh")],
+            body: bodies[pick(domain + "db")],
+            suggestedAction: actions[pick(domain + "da")]
         )
     }
 
-    // MARK: - Momentum (positive reinforcement)
+    // MARK: - Momentum
 
-    private func momentumMessage(report: AnalyticsReport) -> CoachMessage? {
-        guard let best = report.domainTrends
-            .filter({ $0.direction == .up && $0.percentChange >= 10 })
-            .max(by: { $0.percentChange < $1.percentChange }) else { return nil }
+    private func momentumMessage(_ facts: CoachFacts) -> CoachMessage? {
+        guard let best = facts.domainTrends
+            .filter({ $0.direction == "up" && $0.percentChange >= 10 })
+            .max(by: { $0.percentChange < $1.percentChange })
+        else { return nil }
 
         let gain   = Int(best.percentChange)
-        let domain = best.domainName
+        let domain = best.name
 
         let headlines = [
             "\(domain) is thriving.",
             "Strong \(domain) momentum.",
             "\(domain) is on a roll.",
         ]
-        let observations = [
+        let bodies = [
             "\(domain) is up \(gain)% vs last week — the habit is sticking.",
-            "You improved \(domain) by \(gain)% week-over-week.",
-            "\(domain) consistency rose \(gain)% — keep this sequence going.",
+            "You improved \(domain) by \(gain)% week-over-week. The limb is reaching.",
+            "\(domain) consistency rose \(gain)% — keep this sequence alive.",
         ]
-        let suggestions = [
+        let actions = [
             "Protect this streak — don't let today's \(domain) habit slip.",
-            "Stack on the momentum: go slightly deeper in \(domain) today.",
-            "Consistency compounds. One more \(domain) session today locks it in.",
+            "Go slightly deeper in \(domain) today to compound the gain.",
+            "One more \(domain) session today locks it in for the week.",
         ]
-
         return CoachMessage(
             headline: headlines[pick(domain + "mh")],
-            observation: observations[pick(domain + "mo")],
-            suggestion: suggestions[pick(domain + "ms")],
-            sourceFacts: [
-                "type":   "momentum",
-                "domain": domain,
-                "gain":   "\(gain)%",
-            ]
+            body: bodies[pick(domain + "mb")],
+            suggestedAction: actions[pick(domain + "ma")]
         )
     }
 
     // MARK: - Book pace
 
-    private func bookPaceMessage(report: AnalyticsReport) -> CoachMessage? {
-        guard let proj = report.bookProjections.first(where: {
-            let slip = Calendar.current
-                .dateComponents([.day], from: $0.estimatedFinishDate, to: $0.slowedFinishDate).day ?? 0
-            return slip >= 5
-        }) else { return nil }
-
-        let slip  = Calendar.current
-            .dateComponents([.day], from: proj.estimatedFinishDate, to: proj.slowedFinishDate).day ?? 0
-        let pages = Int(proj.effectivePagesPerDay)
-        let title = proj.bookTitle
-
+    private func bookPaceMessage(_ facts: CoachFacts) -> CoachMessage? {
+        guard let slip = facts.bookPaceSlip, slip.slipDays >= 5 else { return nil }
+        let pages = Int(slip.pagesPerDay)
         return CoachMessage(
-            headline: "Reading pace slipped.",
-            observation: "At \(pages) pages/day, \"\(title)\" finishes \(slip) days late.",
-            suggestion: "Read 30 pages today to get back on schedule.",
-            sourceFacts: [
-                "type":        "bookPace",
-                "book":        title,
-                "slipDays":   "\(slip)",
-                "pagesPerDay": "\(pages)",
-            ]
+            headline: "Reading pace slipping.",
+            body: "At \(pages) pages/day, \"\(slip.title)\" finishes \(slip.slipDays) days late.",
+            suggestedAction: "Read 30 pages today to get back on track."
         )
     }
 
     // MARK: - Identity trend
 
-    private func identityTrendMessage(report: AnalyticsReport) -> CoachMessage? {
-        let trend = report.identityTrend
-        let avg   = Int(trend.rollingAvg7Day)
-        let delta = Int(abs(trend.weekOverWeekChange))
+    private func identityTrendMessage(_ facts: CoachFacts) -> CoachMessage? {
+        let delta = abs(facts.identityTrend.percentChange)
         guard delta >= 5 else { return nil }
+        let avg   = Int(facts.identityTrend.rollingAvg)
+        let d     = Int(delta)
 
-        if trend.direction == .up {
+        if facts.identityTrend.direction == "up" {
+            let headlines = ["Strong week overall.", "You're building.", "The organism grows."]
+            let bodies    = [
+                "Identity score up \(d)% vs last week — 7-day avg is \(avg). The system is working.",
+                "Up \(d)% week-over-week. Every limb you tended this week compounded.",
+                "7-day average: \(avg). You rose \(d)% vs last week. This is how it happens.",
+            ]
             return CoachMessage(
-                headline: "Strong week overall.",
-                observation: "Identity score up \(delta)% vs last week — 7-day avg is \(avg).",
-                suggestion: "You're building real momentum. Keep the system running today.",
-                sourceFacts: ["type": "identityUp", "delta": "\(delta)%", "avg": "\(avg)"]
+                headline: headlines[pick("itrendUp-h")],
+                body: bodies[pick("itrendUp-b")],
+                suggestedAction: "Keep the system running today — don't break the streak."
             )
         } else {
+            let headlines = ["Down \(d)% this week.", "The organism needs you.", "Tend the roots."]
+            let bodies    = [
+                "7-day average is \(avg), down \(d)% from last week. A few strong sessions flips this.",
+                "Identity score down \(d)% vs last week. The limbs are waiting — not gone.",
+                "Down \(d)% week-over-week. Focus on your two highest-weight domains.",
+            ]
             return CoachMessage(
-                headline: "Down \(delta)% this week.",
-                observation: "7-day identity average is \(avg), down \(delta)% from last week.",
-                suggestion: "Focus on your two highest-weight domains today to reverse the trend.",
-                sourceFacts: ["type": "identityDown", "delta": "\(delta)%", "avg": "\(avg)"]
+                headline: headlines[pick("itrendDown-h")],
+                body: bodies[pick("itrendDown-b")],
+                suggestedAction: "Focus on your two highest-weight domains today to reverse the trend."
             )
         }
     }
 
-    // MARK: - Deterministic template picker (stable per domain+day, varies day-to-day)
+    // MARK: - Deterministic template picker (stable per key+day, varies day-to-day)
 
     private func pick(_ key: String) -> Int {
         let dayOrd = Calendar.current.ordinality(of: .day, in: .era, for: .now) ?? 1

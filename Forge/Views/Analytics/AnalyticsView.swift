@@ -9,8 +9,15 @@ struct AnalyticsView: View {
 
     @Environment(\.modelContext) private var context
 
+    private let coach = ActiveCoachProvider()
+    @State private var weeklyCoachMessage: CoachMessage? = nil
+
     private var scoreHistory: [(date: Date, score: Double, isRestDay: Bool)] {
         AnalyticsEngine.scoreHistory(identity: identity, context: context, days: 30)
+    }
+
+    private var isRestDay: Bool {
+        DayState.find(for: .now, in: context)?.isRestDay ?? false
     }
 
     var body: some View {
@@ -18,6 +25,7 @@ struct AnalyticsView: View {
             ScrollView {
                 VStack(spacing: 20) {
                     heroCard
+                    if let msg = weeklyCoachMessage { weeklyCoachCard(msg) }
                     scoreChartCard
                     domainBarsCard
                     if !report.bookProjections.isEmpty { bookProjectionsCard }
@@ -29,7 +37,54 @@ struct AnalyticsView: View {
             .background((Color(hex: "0A0A0F") ?? .black).ignoresSafeArea())
             .navigationTitle("Analytics")
             .navigationBarTitleDisplayMode(.large)
+            .task(id: report.generatedAt) {
+                let facts = CoachFacts.build(
+                    report: report,
+                    nudges: nudges,
+                    identityScore: report.identityTrend.rollingAvg7Day,
+                    isRestDay: isRestDay
+                )
+                weeklyCoachMessage = await coach.coachMessage(from: facts)
+            }
         }
+    }
+
+    // MARK: - Weekly coach read
+
+    private func weeklyCoachCard(_ msg: CoachMessage) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "sparkles")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Color(hex: "7B61FF")!)
+                Text("Weekly Read")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(Color(hex: "7B61FF")!.opacity(0.80))
+                    .tracking(0.8)
+            }
+            Text(msg.headline)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.92))
+            Text(msg.body)
+                .font(.system(size: 12))
+                .foregroundStyle(.white.opacity(0.55))
+                .fixedSize(horizontal: false, vertical: true)
+            if let action = msg.suggestedAction {
+                Text(action)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Color(hex: "7B61FF")!.opacity(0.75))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 2)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(hex: "7B61FF")!.opacity(0.07))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18)
+                .stroke(Color(hex: "7B61FF")!.opacity(0.18), lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 18))
     }
 
     // MARK: - Hero: 7-day score + WoW change

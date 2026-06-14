@@ -18,12 +18,10 @@ struct OrganismHomeView: View, IdentityFormRenderer {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(ActiveHealthProvider.self) private var healthProvider
 
-    // Stateless — swap the typealias in CoachProvider.swift to change implementation
+    // Dependency-injected — swap ActiveCoachProvider typealias in CoachProvider.swift to change
     private let coach = ActiveCoachProvider()
 
-    private var coachMessage: CoachMessage? {
-        coach.dailyMessage(report: report, nudges: nudges, isRestDay: isRestDay)
-    }
+    @State private var cachedCoachMessage: CoachMessage? = nil
 
     @State private var breathScale: CGFloat = 1.0
     @State private var urgencyBeat: Bool = false      // flips to drive pulsing red rings
@@ -273,6 +271,16 @@ struct OrganismHomeView: View, IdentityFormRenderer {
             rebuildWithTween()
         }
         .preferredColorScheme(.dark)
+        // Load coach message whenever analytics report refreshes (async, provider-agnostic)
+        .task(id: report.generatedAt) {
+            let facts = CoachFacts.build(
+                report: report,
+                nudges: nudges,
+                identityScore: score.total,
+                isRestDay: isRestDay
+            )
+            cachedCoachMessage = await coach.coachMessage(from: facts)
+        }
     }
 
     // MARK: - Breathing
@@ -556,20 +564,27 @@ struct OrganismHomeView: View, IdentityFormRenderer {
         return Int(x % UInt64(n))
     }
 
-    // MARK: - Coach card (data-grounded insight from TemplateCoachProvider)
+    // MARK: - Coach card (data-grounded insight, async-loaded)
 
     private var coachCard: some View {
         VStack {
-            if let msg = coachMessage {
+            if let msg = cachedCoachMessage {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(msg.headline)
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.90))
                         .lineLimit(1)
-                    Text(msg.suggestion)
+                    Text(msg.body)
                         .font(.system(size: 11))
                         .foregroundStyle(.white.opacity(0.55))
-                        .lineLimit(2)
+                        .lineLimit(3)
+                    if let action = msg.suggestedAction {
+                        Text(action)
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(Color(hex: "7B61FF")!.opacity(0.80))
+                            .lineLimit(2)
+                            .padding(.top, 2)
+                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
@@ -583,7 +598,7 @@ struct OrganismHomeView: View, IdentityFormRenderer {
             }
             Spacer()
         }
-        .animation(.easeInOut(duration: 0.4), value: coachMessage?.headline)
+        .animation(.easeInOut(duration: 0.4), value: cachedCoachMessage?.headline)
         .allowsHitTesting(false)
     }
 
