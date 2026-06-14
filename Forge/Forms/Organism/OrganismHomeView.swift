@@ -53,6 +53,14 @@ struct OrganismHomeView: View, IdentityFormRenderer {
     @State private var bloomOpacity: Double = 0.0
     @State private var hasWoken: Bool = false
 
+    // Idle life
+    @State private var swayOffset: CGFloat = 0.0
+
+    // Touch ripple
+    @State private var ripplePosition: CGPoint? = nil
+    @State private var rippleScale: CGFloat = 0.2
+    @State private var rippleOpacity: Double = 0.0
+
     private var isRestDay: Bool {
         DayState.find(for: .now, in: context)?.isRestDay ?? false
     }
@@ -86,15 +94,20 @@ struct OrganismHomeView: View, IdentityFormRenderer {
                 // The organism
                 GeometryReader { _ in
                     ZStack {
-                        OrganismCanvas(
-                            fromLimbs:     fromLimbs,
-                            toLimbs:       displayLimbs,
-                            tweenProgress: tweenProgress,
-                            trunkStart:    trunkPoints.start,
-                            trunkEnd:      trunkPoints.end,
-                            totalScore:    score.total,
-                            isRestDay:     isRestDay
-                        )
+                        TimelineView(.animation(minimumInterval: 1/15, paused: reduceMotion)) { tl in
+                            OrganismCanvas(
+                                fromLimbs:    fromLimbs,
+                                toLimbs:      displayLimbs,
+                                tweenProgress: tweenProgress,
+                                trunkStart:   trunkPoints.start,
+                                trunkEnd:     trunkPoints.end,
+                                totalScore:   score.total,
+                                isRestDay:    isRestDay,
+                                shimmerPhase: reduceMotion ? 0
+                                    : tl.date.timeIntervalSinceReferenceDate
+                                        .truncatingRemainder(dividingBy: 8.0) / 8.0
+                            )
+                        }
                         .scaleEffect(breathScale, anchor: .bottom)
 
                         // Urgency pulse rings — SwiftUI-animated, non-interactive
@@ -115,9 +128,11 @@ struct OrganismHomeView: View, IdentityFormRenderer {
                                 .allowsHitTesting(false)
                         }
 
-                        // Hit areas — urgent limbs open quick-log, others open full sheet
+                        // Hit areas — ripple + haptic on tap, then open sheet
                         ForEach(displayLimbs) { limb in
                             Button {
+                                triggerRipple(at: limb.hitCentre)
+                                UIImpactFeedbackGenerator(style: .soft).impactOccurred()
                                 if limb.isUrgent {
                                     selectedUrgentDomain = limb.domain
                                 } else {
@@ -131,6 +146,17 @@ struct OrganismHomeView: View, IdentityFormRenderer {
                             }
                             .buttonStyle(.plain)
                             .position(limb.hitCentre)
+                        }
+
+                        // Touch ripple ring — expands and fades at tap point
+                        if let rp = ripplePosition {
+                            Circle()
+                                .stroke(.white.opacity(0.55), lineWidth: 1.0)
+                                .frame(width: 56, height: 56)
+                                .scaleEffect(rippleScale)
+                                .opacity(rippleOpacity)
+                                .position(rp)
+                                .allowsHitTesting(false)
                         }
                     }
                     // Capture size and seed initial geometry; trigger wake on first layout
@@ -152,6 +178,10 @@ struct OrganismHomeView: View, IdentityFormRenderer {
                     }
                 }
                 .scaleEffect(breathScale, anchor: .bottom)
+                .offset(x: swayOffset)
+
+                // Particle motes — ambient life rising from the core
+                particleMotes
 
                 scoreLabel
                 identityHeader
@@ -198,6 +228,7 @@ struct OrganismHomeView: View, IdentityFormRenderer {
         .onAppear {
             startBreathing()
             startUrgencyPulse()
+            startSway()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
@@ -243,6 +274,30 @@ struct OrganismHomeView: View, IdentityFormRenderer {
     private func startUrgencyPulse() {
         guard !reduceMotion else { return }
         urgencyBeat = true
+    }
+
+    // MARK: - Sway
+
+    private func startSway() {
+        guard !reduceMotion else { return }
+        withAnimation(
+            .easeInOut(duration: 5.1)
+            .repeatForever(autoreverses: true)
+            .delay(2.0)
+        ) {
+            swayOffset = 2.5
+        }
+    }
+
+    // MARK: - Touch ripple
+
+    private func triggerRipple(at pos: CGPoint) {
+        guard !reduceMotion else { return }
+        ripplePosition = pos
+        rippleScale = 0.2; rippleOpacity = 0.75
+        withAnimation(.easeOut(duration: 0.55)) {
+            rippleScale = 2.0; rippleOpacity = 0.0
+        }
     }
 
     // MARK: - Wake animation
@@ -350,6 +405,40 @@ struct OrganismHomeView: View, IdentityFormRenderer {
             .position(x: geo.size.width / 2, y: geo.size.height * 0.46)
         }
         .allowsHitTesting(false)
+    }
+
+    // MARK: - Particle motes (idle life)
+
+    private var particleMotes: some View {
+        GeometryReader { geo in
+            TimelineView(.animation(minimumInterval: 1/15, paused: reduceMotion)) { tl in
+                let t = tl.date.timeIntervalSinceReferenceDate
+                let cx = geo.size.width / 2
+                let cy = geo.size.height * 0.46
+                ForEach(0..<5, id: \.self) { i in
+                    let phase = (t * 0.09 + Double(i) * 0.20)
+                        .truncatingRemainder(dividingBy: 1.0)
+                    let angle = Double(i) / 5.0 * .pi * 2
+                    let x = cx + CGFloat(cos(angle + t * 0.07)) * 22
+                    let y = cy - CGFloat(phase) * 115 - 8
+                    let alpha = (phase < 0.12 ? phase / 0.12
+                                 : phase > 0.80 ? (1 - phase) / 0.20 : 1.0) * 0.38
+                    Circle()
+                        .fill(moteColor(i))
+                        .frame(width: 2.5, height: 2.5)
+                        .position(x: x, y: y)
+                        .opacity(alpha)
+                }
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    private func moteColor(_ i: Int) -> Color {
+        let palette: [Color] = displayLimbs.isEmpty
+            ? [Color(hex: "7B61FF")!, .cyan, .mint, .orange, .pink]
+            : displayLimbs.prefix(5).map { $0.color }
+        return palette[i % max(1, palette.count)]
     }
 
     // MARK: - Identity header + greeting
@@ -604,6 +693,7 @@ private struct OrganismCanvas: View, Animatable {
     let trunkEnd:   CGPoint
     let totalScore: Double
     let isRestDay:  Bool
+    let shimmerPhase: Double         // 0 = disabled (reduce motion); 0–1 cyclic
 
     // Animatable conformance: SwiftUI interpolates this Double between frames,
     // which makes body re-execute with intermediate values → Canvas redraws.
@@ -702,6 +792,18 @@ private struct OrganismCanvas: View, Animatable {
             ctx.stroke(glowPath,
                        with: .color(col.opacity(0.12 + (limb.vitality - 0.75) * 0.28)),
                        style: StrokeStyle(lineWidth: limb.thickness + 12, lineCap: .round))
+        }
+
+        // ── Shimmer: bright dot traveling along thriving limbs ────────────────
+        if shimmerPhase > 0 && limb.vitality >= 0.70 && !limb.isDormant {
+            let vFrac = min(1.0, (limb.vitality - 0.70) / 0.30)
+            let phaseOffset = Double(abs(limb.domain.name.hashValue % 97)) / 97.0
+            let t = (shimmerPhase + phaseOffset).truncatingRemainder(dividingBy: 1.0)
+            let sAlpha = sin(t * .pi) * vFrac * 0.62
+            let sPos = bezierPoint(t: t, p0: limb.start, p1: limb.ctrl1, p2: limb.ctrl2, p3: limb.end)
+            let sR: CGFloat = 2.8
+            let sRect = CGRect(x: sPos.x - sR, y: sPos.y - sR, width: sR * 2, height: sR * 2)
+            ctx.fill(Path(ellipseIn: sRect), with: .color(.white.opacity(sAlpha)))
         }
 
         // ── Main limb arc ─────────────────────────────────────────────────────
